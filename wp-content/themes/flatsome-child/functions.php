@@ -448,3 +448,9 @@ add_action( 'wp_footer', function() {
 	</script>
 	<?php
 }, 99 );
+
+/**
+ * Tích hợp module Mặt bằng tương tác & Phiếu tính giá Tòa LALA 1.
+ */
+require_once __DIR__ . '/interactive-floorplan.php';
+
