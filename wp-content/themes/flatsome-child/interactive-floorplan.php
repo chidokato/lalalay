@@ -710,15 +710,14 @@ JSRUNTIME;
 })();
 ";
 
-    $script_block = "<script>
-document.addEventListener('DOMContentLoaded', function() {
-" . $js_runtime . "
-});
-</script>";
+    $b64_js = base64_encode( $js_runtime );
 
-    // Build the clean HTML
-    $html = lalalay_get_template_markup( $img_t3_t7, $img_saban, $img_phoicanh ) . "
-" . $script_block;
+    $script_block = "<script>document.addEventListener('DOMContentLoaded',function(){try{var b=atob(\"{$b64_js}\"),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);var s=document.createElement('script');s.textContent=new TextDecoder('utf-8').decode(u);document.body.appendChild(s);}catch(e){console.error('LLR JS Error:',e);}});</script>";
+
+    // Build and minify HTML to prevent WordPress wpautop from inserting stray <p> tags
+    $raw_markup = lalalay_get_template_markup( $img_t3_t7, $img_saban, $img_phoicanh );
+    $clean_markup = trim( preg_replace( array( '/<!--.*?-->/s', '/>\s+</', '/\s{2,}/' ), array( '', '><', ' ' ), $raw_markup ) );
+    $html = $clean_markup . "\n" . $script_block;
 
     // Update Page 132 directly
     wp_update_post( array(
