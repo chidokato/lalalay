@@ -13,6 +13,22 @@ define( 'LLR_DISPLAY_PAGE_ID', 132 );
 /**
  * Lấy dữ liệu cấu hình mặt bằng (fallback về cấu hình mặc định nếu chưa lưu)
  */
+function lalalay_default_lala1_floors( $img_t37, $img_t820 ) {
+    $floors = array();
+    for ( $i = 3; $i <= 20; $i++ ) {
+        $num = str_pad( $i, 2, '0', STR_PAD_LEFT );
+        $fid = 'tang_' . $num;
+        $is_lalakey = ( $i <= 7 );
+        $floors[ $fid ] = array(
+            'id'      => $fid,
+            'name'    => 'Tầng ' . $num,
+            'tierKey' => $is_lalakey ? 'tang_03_07' : 'tang_08_20',
+            'image'   => $is_lalakey ? $img_t37 : $img_t820,
+        );
+    }
+    return $floors;
+}
+
 function lalalay_normalize_floorplan_data( $data ) {
     if ( ! is_array( $data ) ) {
         $data = array();
@@ -20,25 +36,30 @@ function lalalay_normalize_floorplan_data( $data ) {
     if ( empty( $data['images'] ) || ! is_array( $data['images'] ) ) {
         $data['images'] = array();
     }
+    $img_t37  = $data['images']['tang_03_07'] ?? '';
+    $img_t820 = $data['images']['tang_08_20'] ?? '';
+
     if ( empty( $data['buildings'] ) || ! is_array( $data['buildings'] ) ) {
         $data['buildings'] = array(
             'LALA1' => array(
                 'id'     => 'LALA1',
                 'name'   => 'Tòa LALA 1',
-                'floors' => array(
-                    'tang_03_07' => array(
-                        'id'    => 'tang_03_07',
-                        'name'  => 'Tầng 03–07: Quỹ Lalakey',
-                        'image' => $data['images']['tang_03_07'] ?? '',
-                    ),
-                    'tang_08_20' => array(
-                        'id'    => 'tang_08_20',
-                        'name'  => 'Tầng 08–20: Quỹ Thường',
-                        'image' => $data['images']['tang_08_20'] ?? '',
-                    ),
-                ),
+                'floors' => lalalay_default_lala1_floors( $img_t37, $img_t820 ),
             ),
         );
+    } elseif ( isset( $data['buildings']['LALA1']['floors']['tang_03_07'] ) ) {
+        // Tự động chuyển đổi 2 nhóm tầng cũ thành từng tầng riêng biệt 03..20
+        $old_f = $data['buildings']['LALA1']['floors'];
+        $t37_img  = $old_f['tang_03_07']['image'] ?? $img_t37;
+        $t820_img = $old_f['tang_08_20']['image'] ?? $img_t820;
+        $data['buildings']['LALA1']['floors'] = lalalay_default_lala1_floors( $t37_img, $t820_img );
+    }
+
+    if ( ! isset( $data['polygons'] ) || ! is_array( $data['polygons'] ) ) {
+        $data['polygons'] = array();
+    }
+    if ( ! isset( $data['badges'] ) || ! is_array( $data['badges'] ) ) {
+        $data['badges'] = array();
     }
     return $data;
 }
@@ -49,17 +70,14 @@ function lalalay_get_floorplan_data() {
         return lalalay_normalize_floorplan_data( $saved );
     }
     
-    // Fallback dữ liệu chuẩn mặc định ban đầu
+    // Fallback dữ liệu chuẩn mặc định ban đầu (không có khoanh vùng sẵn)
     $default_json = <<<'JSONDATA'
-{"units": {"01": {"id": "01", "code": "LALA1-01", "type": "2PN", "typeLabel": "2 Phòng Ngủ", "areaThuy": 68.97, "areaTim": 74.5, "balconyDir": "Đông Nam", "doorDir": "Tây Bắc", "isCorner": false, "view": "Công viên nội khu & Đại lộ Thăng Long", "prices": {"tang_03_07": {"sg": "4.15 – 4.55 tỷ", "som": "4.04 – 4.43 tỷ", "vay": "Chính sách riêng"}, "tang_08_20": {"td": "4.32 – 4.72 tỷ", "som": "4.02 – 4.39 tỷ", "vay": "4.72 – 5.15 tỷ"}}}, "02": {"id": "02", "code": "LALA1-02", "type": "3PN", "typeLabel": "3 Phòng Ngủ", "areaThuy": 96.76, "areaTim": 105.2, "balconyDir": "Đông Nam – Tây Nam", "doorDir": "Tây Bắc", "isCorner": true, "view": "Căn góc 2 mặt thoáng, hồ cảnh quan & quảng trường", "prices": {"tang_03_07": {"sg": "5.91 – 6.23 tỷ", "som": "5.77 – 6.08 tỷ", "vay": "Chính sách riêng"}, "tang_08_20": {"td": "6.15 – 6.48 tỷ", "som": "5.73 – 6.03 tỷ", "vay": "6.72 – 7.06 tỷ"}}}, "03": {"id": "03", "code": "LALA1-03", "type": "2PN", "typeLabel": "2 Phòng Ngủ", "areaThuy": 79.76, "areaTim": 86.8, "balconyDir": "Tây Bắc – Tây Nam", "doorDir": "Đông Nam", "isCorner": true, "view": "Căn góc view nội khu xanh mát & công viên", "prices": {"tang_03_07": {"sg": "4.75 – 4.96 tỷ", "som": "4.63 – 4.84 tỷ", "vay": "Chính sách riêng"}, "tang_08_20": {"td": "5.00 – 5.22 tỷ", "som": "4.65 – 4.86 tỷ", "vay": "5.46 – 5.69 tỷ"}}}, "04": {"id": "04", "code": "LALA1-04", "type": "2PN", "typeLabel": "2 Phòng Ngủ", "areaThuy": 68.89, "areaTim": 74.2, "balconyDir": "Tây Bắc", "doorDir": "Đông Nam", "isCorner": false, "view": "Vườn hoa nội khu & sân chơi trẻ em", "prices": {"tang_03_07": {"sg": "3.85 – 4.12 tỷ", "som": "3.75 – 4.02 tỷ", "vay": "Chính sách riêng"}, "tang_08_20": {"td": "4.07 – 4.43 tỷ", "som": "3.78 – 4.12 tỷ", "vay": "4.44 – 4.82 tỷ"}}}, "05": {"id": "05", "code": "LALA1-05", "type": "2PN", "typeLabel": "2 Phòng Ngủ", "areaThuy": 68.89, "areaTim": 74.2, "balconyDir": "Tây Bắc", "doorDir": "Đông Nam", "isCorner": false, "view": "Vườn hoa nội khu & sân chơi trẻ em", "prices": {"tang_03_07": {"sg": "3.85 – 4.12 tỷ", "som": "3.75 – 4.02 tỷ", "vay": "Chính sách riêng"}, "tang_08_20": {"td": "4.07 – 4.43 tỷ", "som": "3.78 – 4.12 tỷ", "vay": "4.44 – 4.82 tỷ"}}}, "06": {"id": "06", "code": "LALA1-06", "type": "1PN", "typeLabel": "1 Phòng Ngủ", "areaThuy": 43.8, "areaTim": 47.9, "balconyDir": "Tây Bắc", "doorDir": "Đông Nam", "isCorner": false, "view": "Vườn cảnh quan trung tâm resort", "prices": {"tang_03_07": {"sg": "2.55 – 2.67 tỷ", "som": "2.49 – 2.61 tỷ", "vay": "Chính sách riêng"}, "tang_08_20": {"td": "2.69 – 2.87 tỷ", "som": "2.50 – 2.67 tỷ", "vay": "2.93 – 3.13 tỷ"}}}, "07": {"id": "07", "code": "LALA1-07", "type": "Studio", "typeLabel": "Studio", "areaThuy": 36.37, "areaTim": 40.2, "balconyDir": "Tây Bắc", "doorDir": "Đông Nam", "isCorner": false, "view": "Vườn cảnh quan trung tâm resort", "prices": {"tang_03_07": {"sg": "2.21 – 2.30 tỷ", "som": "2.15 – 2.25 tỷ", "vay": "Chính sách riêng"}, "tang_08_20": {"td": "2.32 – 2.47 tỷ", "som": "2.16 – 2.29 tỷ", "vay": "2.53 – 2.69 tỷ"}}}, "08": {"id": "08", "code": "LALA1-08", "type": "2PN", "typeLabel": "2 Phòng Ngủ", "areaThuy": 68.97, "areaTim": 74.5, "balconyDir": "Tây Bắc", "doorDir": "Đông Nam", "isCorner": false, "view": "Quảng trường ánh sáng & tiện ích ngoài trời", "prices": {"tang_03_07": {"sg": "3.86 – 4.12 tỷ", "som": "3.76 – 4.02 tỷ", "vay": "Chính sách riêng"}, "tang_08_20": {"td": "4.08 – 4.43 tỷ", "som": "3.79 – 4.12 tỷ", "vay": "4.44 – 4.83 tỷ"}}}, "09": {"id": "09", "code": "LALA1-09", "type": "2PN", "typeLabel": "2 Phòng Ngủ", "areaThuy": 68.97, "areaTim": 74.5, "balconyDir": "Tây Bắc", "doorDir": "Đông Nam", "isCorner": false, "view": "Quảng trường ánh sáng & tiện ích ngoài trời", "prices": {"tang_03_07": {"sg": "3.86 – 4.12 tỷ", "som": "3.76 – 4.02 tỷ", "vay": "Chính sách riêng"}, "tang_08_20": {"td": "4.08 – 4.43 tỷ", "som": "3.79 – 4.12 tỷ", "vay": "4.44 – 4.83 tỷ"}}}, "10": {"id": "10", "code": "LALA1-10", "type": "3PN", "typeLabel": "3 Phòng Ngủ", "areaThuy": 99.45, "areaTim": 108.5, "balconyDir": "Đông Bắc – Tây Bắc", "doorDir": "Tây Nam", "isCorner": true, "view": "Góc Panorama đại lộ & vườn thượng uyển", "prices": {"tang_03_07": {"sg": "6.13 – 6.66 tỷ", "som": "5.98 – 6.49 tỷ", "vay": "Chính sách riêng"}, "tang_08_20": {"td": "6.43 – 6.93 tỷ", "som": "5.98 – 6.44 tỷ", "vay": "7.01 – 7.55 tỷ"}}}, "11": {"id": "11", "code": "LALA1-11", "type": "3PN", "typeLabel": "3 Phòng Ngủ", "areaThuy": 99.8, "areaTim": 108.9, "balconyDir": "Đông Nam – Đông Bắc", "doorDir": "Tây Bắc", "isCorner": true, "view": "Căn góc Đông Nam mát mẻ view thẳng Đại lộ", "prices": {"tang_03_07": {"sg": "6.15 – 6.69 tỷ", "som": "6.00 – 6.52 tỷ", "vay": "Chính sách riêng"}, "tang_08_20": {"td": "6.46 – 6.96 tỷ", "som": "6.00 – 6.47 tỷ", "vay": "7.04 – 7.57 tỷ"}}}, "12": {"id": "12", "code": "LALA1-12", "type": "2PN", "typeLabel": "2 Phòng Ngủ", "areaThuy": 70.0, "areaTim": 75.8, "balconyDir": "Đông Nam", "doorDir": "Tây Bắc", "isCorner": false, "view": "Ban công Đông Nam mát mẻ, view thoáng đại lộ", "prices": {"tang_03_07": {"sg": "4.21 – 4.61 tỷ", "som": "4.10 – 4.49 tỷ", "vay": "Chính sách riêng"}, "tang_08_20": {"td": "4.39 – 4.79 tỷ", "som": "4.08 – 4.46 tỷ", "vay": "4.79 – 5.22 tỷ"}}}, "13": {"id": "13", "code": "LALA1-13", "type": "1PN", "typeLabel": "1 Phòng Ngủ", "areaThuy": 43.69, "areaTim": 47.8, "balconyDir": "Đông Nam", "doorDir": "Tây Bắc", "isCorner": false, "view": "1PN hướng Đông Nam duy nhất", "prices": {"tang_03_07": {"sg": "2.69 – 2.84 tỷ", "som": "2.63 – 2.77 tỷ", "vay": "Chính sách riêng"}, "tang_08_20": {"td": "2.81 – 2.95 tỷ", "som": "2.61 – 2.74 tỷ", "vay": "3.06 – 3.22 tỷ"}}}, "14": {"id": "14", "code": "LALA1-14", "type": "2PN", "typeLabel": "2 Phòng Ngủ", "areaThuy": 68.96, "areaTim": 74.5, "balconyDir": "Đông Nam", "doorDir": "Tây Bắc", "isCorner": false, "view": "Ban công Đông Nam mát mẻ, view thoáng đại lộ", "prices": {"tang_03_07": {"sg": "4.14 – 4.54 tỷ", "som": "4.04 – 4.43 tỷ", "vay": "Chính sách riêng"}, "tang_08_20": {"td": "4.32 – 4.72 tỷ", "som": "4.02 – 4.39 tỷ", "vay": "4.72 – 5.14 tỷ"}}}}, "polygons": [{"id": "03", "points": "126,250 226,250 226,375 126,375"}, {"id": "04", "points": "226,250 297,250 297,375 226,375"}, {"id": "05", "points": "297,250 369,250 369,375 297,375"}, {"id": "06", "points": "438,250 502,250 502,520 438,520"}, {"id": "07", "points": "502,250 552,250 552,520 502,520"}, {"id": "08", "points": "552,250 622,250 622,375 552,375"}, {"id": "09", "points": "622,250 692,250 692,375 622,375"}, {"id": "10", "points": "758,250 895,250 895,445 848,510 758,510"}, {"id": "02", "points": "100,375 228,375 228,520 100,520"}, {"id": "01", "points": "228,375 335,375 335,520 228,520"}, {"id": "14", "points": "335,375 438,375 438,520 335,520"}, {"id": "13", "points": "438,375 503,375 503,520 438,520"}, {"id": "12", "points": "503,375 600,375 600,520 503,520"}, {"id": "11", "points": "600,375 770,375 730,520 600,520"}], "badges": [{"id": "06", "x": 402, "y": 92, "w": 98, "h": 80}, {"id": "07", "x": 502, "y": 92, "w": 98, "h": 80}, {"id": "03", "x": 130, "y": 188, "w": 96, "h": 80}, {"id": "04", "x": 238, "y": 188, "w": 96, "h": 80}, {"id": "05", "x": 338, "y": 188, "w": 96, "h": 80}, {"id": "08", "x": 554, "y": 188, "w": 96, "h": 80}, {"id": "09", "x": 654, "y": 188, "w": 96, "h": 80}, {"id": "10", "x": 776, "y": 188, "w": 96, "h": 80}, {"id": "02", "x": 116, "y": 550, "w": 96, "h": 80}, {"id": "01", "x": 232, "y": 550, "w": 96, "h": 80}, {"id": "14", "x": 338, "y": 550, "w": 96, "h": 80}, {"id": "12", "x": 502, "y": 550, "w": 96, "h": 80}, {"id": "11", "x": 644, "y": 550, "w": 96, "h": 80}, {"id": "13", "x": 422, "y": 640, "w": 98, "h": 80}], "images": {"tang_03_07": "https://lalalayresidences.info.vn/wp-content/themes/flatsome-child/assets/floorplan/mat_bang_t3_t7.webp", "tang_08_20": "https://lalalayresidences.info.vn/wp-content/themes/flatsome-child/assets/floorplan/mat_bang_t8_t20.webp", "sa_ban": "https://lalalayresidences.info.vn/wp-content/themes/flatsome-child/assets/floorplan/sa_ban_lala1.webp", "phoi_canh": "https://lalalayresidences.info.vn/wp-content/themes/flatsome-child/assets/floorplan/phoi_canh_tong_the.webp", "dinh_vi": "https://lalalayresidences.info.vn/wp-content/themes/flatsome-child/assets/floorplan/dinh_vi_can.webp"}}
+{"units": {"01": {"id": "01", "code": "LALA1-01", "type": "2PN", "typeLabel": "2 Phòng Ngủ", "areaThuy": 68.97, "areaTim": 74.5, "balconyDir": "Đông Nam", "doorDir": "Tây Bắc", "isCorner": false, "view": "Công viên nội khu & Đại lộ Thăng Long", "prices": {"tang_03_07": {"sg": "4.15 – 4.55 tỷ", "som": "4.04 – 4.43 tỷ", "vay": "Chính sách riêng"}, "tang_08_20": {"td": "4.32 – 4.72 tỷ", "som": "4.02 – 4.39 tỷ", "vay": "4.72 – 5.15 tỷ"}}}, "02": {"id": "02", "code": "LALA1-02", "type": "3PN", "typeLabel": "3 Phòng Ngủ", "areaThuy": 96.76, "areaTim": 105.2, "balconyDir": "Đông Nam – Tây Nam", "doorDir": "Tây Bắc", "isCorner": true, "view": "Căn góc 2 mặt thoáng, hồ cảnh quan & quảng trường", "prices": {"tang_03_07": {"sg": "5.91 – 6.23 tỷ", "som": "5.77 – 6.08 tỷ", "vay": "Chính sách riêng"}, "tang_08_20": {"td": "6.15 – 6.48 tỷ", "som": "5.73 – 6.03 tỷ", "vay": "6.72 – 7.06 tỷ"}}}, "03": {"id": "03", "code": "LALA1-03", "type": "2PN", "typeLabel": "2 Phòng Ngủ", "areaThuy": 79.76, "areaTim": 86.8, "balconyDir": "Tây Bắc – Tây Nam", "doorDir": "Đông Nam", "isCorner": true, "view": "Căn góc view nội khu xanh mát & công viên", "prices": {"tang_03_07": {"sg": "4.75 – 4.96 tỷ", "som": "4.63 – 4.84 tỷ", "vay": "Chính sách riêng"}, "tang_08_20": {"td": "5.00 – 5.22 tỷ", "som": "4.65 – 4.86 tỷ", "vay": "5.46 – 5.69 tỷ"}}}, "04": {"id": "04", "code": "LALA1-04", "type": "2PN", "typeLabel": "2 Phòng Ngủ", "areaThuy": 68.89, "areaTim": 74.2, "balconyDir": "Tây Bắc", "doorDir": "Đông Nam", "isCorner": false, "view": "Vườn hoa nội khu & sân chơi trẻ em", "prices": {"tang_03_07": {"sg": "3.85 – 4.12 tỷ", "som": "3.75 – 4.02 tỷ", "vay": "Chính sách riêng"}, "tang_08_20": {"td": "4.07 – 4.43 tỷ", "som": "3.78 – 4.12 tỷ", "vay": "4.44 – 4.82 tỷ"}}}, "05": {"id": "05", "code": "LALA1-05", "type": "2PN", "typeLabel": "2 Phòng Ngủ", "areaThuy": 68.89, "areaTim": 74.2, "balconyDir": "Tây Bắc", "doorDir": "Đông Nam", "isCorner": false, "view": "Vườn hoa nội khu & sân chơi trẻ em", "prices": {"tang_03_07": {"sg": "3.85 – 4.12 tỷ", "som": "3.75 – 4.02 tỷ", "vay": "Chính sách riêng"}, "tang_08_20": {"td": "4.07 – 4.43 tỷ", "som": "3.78 – 4.12 tỷ", "vay": "4.44 – 4.82 tỷ"}}}, "06": {"id": "06", "code": "LALA1-06", "type": "1PN", "typeLabel": "1 Phòng Ngủ", "areaThuy": 43.8, "areaTim": 47.9, "balconyDir": "Tây Bắc", "doorDir": "Đông Nam", "isCorner": false, "view": "Vườn cảnh quan trung tâm resort", "prices": {"tang_03_07": {"sg": "2.55 – 2.67 tỷ", "som": "2.49 – 2.61 tỷ", "vay": "Chính sách riêng"}, "tang_08_20": {"td": "2.69 – 2.87 tỷ", "som": "2.50 – 2.67 tỷ", "vay": "2.93 – 3.13 tỷ"}}}, "07": {"id": "07", "code": "LALA1-07", "type": "Studio", "typeLabel": "Studio", "areaThuy": 36.37, "areaTim": 40.2, "balconyDir": "Tây Bắc", "doorDir": "Đông Nam", "isCorner": false, "view": "Vườn cảnh quan trung tâm resort", "prices": {"tang_03_07": {"sg": "2.21 – 2.30 tỷ", "som": "2.15 – 2.25 tỷ", "vay": "Chính sách riêng"}, "tang_08_20": {"td": "2.32 – 2.47 tỷ", "som": "2.16 – 2.29 tỷ", "vay": "2.53 – 2.69 tỷ"}}}, "08": {"id": "08", "code": "LALA1-08", "type": "2PN", "typeLabel": "2 Phòng Ngủ", "areaThuy": 68.97, "areaTim": 74.5, "balconyDir": "Tây Bắc", "doorDir": "Đông Nam", "isCorner": false, "view": "Quảng trường ánh sáng & tiện ích ngoài trời", "prices": {"tang_03_07": {"sg": "3.86 – 4.12 tỷ", "som": "3.76 – 4.02 tỷ", "vay": "Chính sách riêng"}, "tang_08_20": {"td": "4.08 – 4.43 tỷ", "som": "3.79 – 4.12 tỷ", "vay": "4.44 – 4.83 tỷ"}}}, "09": {"id": "09", "code": "LALA1-09", "type": "2PN", "typeLabel": "2 Phòng Ngủ", "areaThuy": 68.97, "areaTim": 74.5, "balconyDir": "Tây Bắc", "doorDir": "Đông Nam", "isCorner": false, "view": "Quảng trường ánh sáng & tiện ích ngoài trời", "prices": {"tang_03_07": {"sg": "3.86 – 4.12 tỷ", "som": "3.76 – 4.02 tỷ", "vay": "Chính sách riêng"}, "tang_08_20": {"td": "4.08 – 4.43 tỷ", "som": "3.79 – 4.12 tỷ", "vay": "4.44 – 4.83 tỷ"}}}, "10": {"id": "10", "code": "LALA1-10", "type": "3PN", "typeLabel": "3 Phòng Ngủ", "areaThuy": 99.45, "areaTim": 108.5, "balconyDir": "Đông Bắc – Tây Bắc", "doorDir": "Tây Nam", "isCorner": true, "view": "Góc Panorama đại lộ & vườn thượng uyển", "prices": {"tang_03_07": {"sg": "6.13 – 6.66 tỷ", "som": "5.98 – 6.49 tỷ", "vay": "Chính sách riêng"}, "tang_08_20": {"td": "6.43 – 6.93 tỷ", "som": "5.98 – 6.44 tỷ", "vay": "7.01 – 7.55 tỷ"}}}, "11": {"id": "11", "code": "LALA1-11", "type": "3PN", "typeLabel": "3 Phòng Ngủ", "areaThuy": 99.8, "areaTim": 108.9, "balconyDir": "Đông Nam – Đông Bắc", "doorDir": "Tây Bắc", "isCorner": true, "view": "Căn góc Đông Nam mát mẻ view thẳng Đại lộ", "prices": {"tang_03_07": {"sg": "6.15 – 6.69 tỷ", "som": "6.00 – 6.52 tỷ", "vay": "Chính sách riêng"}, "tang_08_20": {"td": "6.46 – 6.96 tỷ", "som": "6.00 – 6.47 tỷ", "vay": "7.04 – 7.57 tỷ"}}}, "12": {"id": "12", "code": "LALA1-12", "type": "2PN", "typeLabel": "2 Phòng Ngủ", "areaThuy": 70.0, "areaTim": 75.8, "balconyDir": "Đông Nam", "doorDir": "Tây Bắc", "isCorner": false, "view": "Ban công Đông Nam mát mẻ, view thoáng đại lộ", "prices": {"tang_03_07": {"sg": "4.21 – 4.61 tỷ", "som": "4.10 – 4.49 tỷ", "vay": "Chính sách riêng"}, "tang_08_20": {"td": "4.39 – 4.79 tỷ", "som": "4.08 – 4.46 tỷ", "vay": "4.79 – 5.22 tỷ"}}}, "13": {"id": "13", "code": "LALA1-13", "type": "1PN", "typeLabel": "1 Phòng Ngủ", "areaThuy": 43.69, "areaTim": 47.8, "balconyDir": "Đông Nam", "doorDir": "Tây Bắc", "isCorner": false, "view": "1PN hướng Đông Nam duy nhất", "prices": {"tang_03_07": {"sg": "2.69 – 2.84 tỷ", "som": "2.63 – 2.77 tỷ", "vay": "Chính sách riêng"}, "tang_08_20": {"td": "2.81 – 2.95 tỷ", "som": "2.61 – 2.74 tỷ", "vay": "3.06 – 3.22 tỷ"}}}, "14": {"id": "14", "code": "LALA1-14", "type": "2PN", "typeLabel": "2 Phòng Ngủ", "areaThuy": 68.96, "areaTim": 74.5, "balconyDir": "Đông Nam", "doorDir": "Tây Bắc", "isCorner": false, "view": "Ban công Đông Nam mát mẻ, view thoáng đại lộ", "prices": {"tang_03_07": {"sg": "4.14 – 4.54 tỷ", "som": "4.04 – 4.43 tỷ", "vay": "Chính sách riêng"}, "tang_08_20": {"td": "4.32 – 4.72 tỷ", "som": "4.02 – 4.39 tỷ", "vay": "4.72 – 5.14 tỷ"}}}}, "polygons": [], "badges": [], "images": {"tang_03_07": "https://lalalayresidences.info.vn/wp-content/themes/flatsome-child/assets/floorplan/mat_bang_t3_t7.webp", "tang_08_20": "https://lalalayresidences.info.vn/wp-content/themes/flatsome-child/assets/floorplan/mat_bang_t8_t20.webp", "sa_ban": "https://lalalayresidences.info.vn/wp-content/themes/flatsome-child/assets/floorplan/sa_ban_lala1.webp", "phoi_canh": "https://lalalayresidences.info.vn/wp-content/themes/flatsome-child/assets/floorplan/phoi_canh_tong_the.webp", "dinh_vi": "https://lalalayresidences.info.vn/wp-content/themes/flatsome-child/assets/floorplan/dinh_vi_can.webp"}}
 JSONDATA;
     $decoded = json_decode( $default_json, true );
     return lalalay_normalize_floorplan_data( is_array( $decoded ) ? $decoded : array() );
 }
 
-/**
- * Nạp WordPress Media Uploader chỉ cho trang Quản Trị Mặt Bằng (không ảnh hưởng tốc độ ngoài frontend)
- */
 add_action( 'admin_enqueue_scripts', function( $hook ) {
     if ( 'toplevel_page_lalalay-floorplan-editor' === $hook ) {
         wp_enqueue_media();
@@ -149,18 +167,12 @@ function lalalay_sync_display_page( $config ) {
     $img_saban    = $config['images']['sa_ban'] ?? '';
     $img_phoicanh = $config['images']['phoi_canh'] ?? '';
 
-    $js_vars = "    var unitsData = " . $units_json . ";
-    var unitPolygons = " . $polys_json . ";
-    var unitBadges = " . $badges_json . ";
-    var floorImages = " . $images_json . ";
-    var buildingsData = " . $buildings_json . ";
-";
+    $js_vars = "    var unitsData = " . $units_json . ";\n    var unitPolygons = " . $polys_json . ";\n    var unitBadges = " . $badges_json . ";\n    var floorImages = " . $images_json . ";\n    var buildingsData = " . $buildings_json . ";\n";
     $js_body = <<<'JSRUNTIME'
-
     var buildingKeys = Object.keys(buildingsData);
     var currentBuilding = buildingKeys[0] || 'LALA1';
-    var currentTier = (buildingsData[currentBuilding] && buildingsData[currentBuilding].floors) ? (Object.keys(buildingsData[currentBuilding].floors)[0] || 'tang_03_07') : 'tang_03_07';
-    var selectedUnitId = Object.keys(unitsData)[0] || '02';
+    var currentTier = (buildingsData[currentBuilding] && buildingsData[currentBuilding].floors) ? (Object.keys(buildingsData[currentBuilding].floors)[0] || 'tang_03') : 'tang_03';
+    var selectedUnitId = Object.keys(unitsData)[0] || '';
     var zoomScale = 1;
 
     var tabButtons = document.querySelectorAll('.llr-tab-btn');
@@ -190,15 +202,6 @@ function lalalay_sync_display_page( $config ) {
         return 'rgba(' + ((num >> 16) & 255) + ', ' + ((num >> 8) & 255) + ', ' + (num & 255) + ', ' + alpha + ')';
     }
 
-    function isUnitInContext(u) {
-        if (!u) return false;
-        var uBld = u.building || 'LALA1';
-        if (uBld !== currentBuilding) return false;
-        var uScope = u.floorScope || 'all';
-        if (uScope !== 'all' && uScope !== currentTier) return false;
-        return true;
-    }
-
     function getActiveBuildingObj() {
         return buildingsData[currentBuilding] || { name: 'Tòa LALA 1', floors: {} };
     }
@@ -206,6 +209,27 @@ function lalalay_sync_display_page( $config ) {
     function getActiveFloorObj() {
         var b = getActiveBuildingObj();
         return (b.floors && b.floors[currentTier]) ? b.floors[currentTier] : null;
+    }
+
+    function isUnitInContext(u) {
+        if (!u) return false;
+        var uBld = u.building || 'LALA1';
+        if (uBld !== currentBuilding) return false;
+        if (Array.isArray(u.floors)) {
+            return u.floors.indexOf(currentTier) !== -1;
+        }
+        var uScope = u.floorScope || 'all';
+        if (uScope !== 'all' && uScope !== currentTier) return false;
+        return true;
+    }
+
+    function getUnitPricesForFloor(u, floorId) {
+        if (!u || !u.prices) return {};
+        if (u.prices[floorId]) return u.prices[floorId];
+        var fObj = getActiveFloorObj();
+        if (fObj && fObj.tierKey && u.prices[fObj.tierKey]) return u.prices[fObj.tierKey];
+        var pKeys = Object.keys(u.prices);
+        return pKeys.length > 0 ? u.prices[pKeys[0]] : {};
     }
 
     function renderBuildingAndFloorButtons() {
@@ -223,11 +247,7 @@ function lalalay_sync_display_page( $config ) {
                         e.preventDefault();
                         currentBuilding = bk;
                         var fKeys = (bObj.floors) ? Object.keys(bObj.floors) : [];
-                        currentTier = fKeys[0] || 'tang_03_07';
-                        var ctxIds = Object.keys(unitsData).filter(function(uid) { return isUnitInContext(unitsData[uid]); });
-                        if (ctxIds.length > 0 && ctxIds.indexOf(selectedUnitId) === -1) {
-                            selectedUnitId = ctxIds[0];
-                        }
+                        currentTier = fKeys[0] || '';
                         renderBuildingAndFloorButtons();
                         switchTier(currentTier);
                     });
@@ -242,8 +262,28 @@ function lalalay_sync_display_page( $config ) {
             var bObj = getActiveBuildingObj();
             var floors = bObj.floors || {};
             var fKeys = Object.keys(floors);
-            if (fKeys.length > 0) {
-                tierSelector.innerHTML = '';
+            tierSelector.innerHTML = '';
+            if (fKeys.length > 4) {
+                tierSelector.style.background = 'transparent';
+                tierSelector.style.padding = '0';
+                var sel = document.createElement('select');
+                sel.id = 'llr-tier-dropdown';
+                sel.className = 'llr-select';
+                fKeys.forEach(function(fk) {
+                    var fObj = floors[fk];
+                    var opt = document.createElement('option');
+                    opt.value = fk;
+                    opt.textContent = fObj.name || fk;
+                    sel.appendChild(opt);
+                });
+                sel.value = currentTier;
+                sel.addEventListener('change', function() {
+                    switchTier(sel.value);
+                });
+                tierSelector.appendChild(sel);
+            } else if (fKeys.length > 0) {
+                tierSelector.style.background = '';
+                tierSelector.style.padding = '';
                 fKeys.forEach(function(fk) {
                     var fObj = floors[fk];
                     var btn = document.createElement('button');
@@ -268,6 +308,7 @@ function lalalay_sync_display_page( $config ) {
         unitPolygons.forEach(function(item) {
             var u = unitsData[item.id];
             if (u && !isUnitInContext(u)) return;
+            if (Array.isArray(item.floors) && item.floors.indexOf(currentTier) === -1) return;
 
             var poly = document.createElementNS(svgNS, 'polygon');
             poly.setAttribute('class', 'llr-unit-poly');
@@ -344,6 +385,14 @@ function lalalay_sync_display_page( $config ) {
         el.addEventListener('click', function(e) {
             e.preventDefault();
             var tier = el.getAttribute('data-select-tier');
+            var bObj = getActiveBuildingObj();
+            var floors = bObj.floors || {};
+            if (!floors[tier]) {
+                var matchFloor = Object.keys(floors).find(function(fk) {
+                    return floors[fk].tierKey === tier;
+                });
+                if (matchFloor) tier = matchFloor;
+            }
             switchTier(tier);
             tabButtons[0].click();
         });
@@ -352,15 +401,13 @@ function lalalay_sync_display_page( $config ) {
     function switchTier(tier) {
         currentTier = tier;
         document.querySelectorAll('#llr-tier-selector button').forEach(function(btn) {
-            if (btn.getAttribute('data-tier') === tier) {
-                btn.classList.add('active');
-            } else {
-                btn.classList.remove('active');
-            }
+            btn.classList.toggle('active', btn.getAttribute('data-tier') === tier);
         });
+        var drop = document.getElementById('llr-tier-dropdown');
+        if (drop) drop.value = tier;
 
         var fObj = getActiveFloorObj();
-        var nextImg = (fObj && fObj.image) ? fObj.image : (floorImages[tier] || '');
+        var nextImg = (fObj && fObj.image) ? fObj.image : (floorImages[tier] || (fObj && fObj.tierKey ? floorImages[fObj.tierKey] : '') || '');
         if (floorImg && nextImg) {
             floorImg.src = nextImg;
         }
@@ -405,19 +452,11 @@ function lalalay_sync_display_page( $config ) {
         selectedUnitId = unitId;
 
         document.querySelectorAll('.llr-unit-poly, .llr-unit-badge-hotspot').forEach(function(el) {
-            if (el.getAttribute('data-unit') === unitId) {
-                el.classList.add('selected');
-            } else {
-                el.classList.remove('selected');
-            }
+            el.classList.toggle('selected', el.getAttribute('data-unit') === unitId);
         });
 
         document.querySelectorAll('.llr-grid-card').forEach(function(card) {
-            if (card.getAttribute('data-unit') === unitId) {
-                card.classList.add('selected');
-            } else {
-                card.classList.remove('selected');
-            }
+            card.classList.toggle('selected', card.getAttribute('data-unit') === unitId);
         });
 
         updateUnitDetails(unitId);
@@ -455,10 +494,10 @@ function lalalay_sync_display_page( $config ) {
         var bObj = getActiveBuildingObj();
         var fObj = getActiveFloorObj();
         if (preTitleEl) {
-            preTitleEl.textContent = (bObj.name || 'TÒA LALA 1').toUpperCase() + ' • LALALAY RESIDENCES';
+            preTitleEl.textContent = (bObj.name || 'TÒA LALA 1').toUpperCase() + ' • ' + (fObj ? fObj.name.toUpperCase() : 'LALALAY RESIDENCES');
         }
 
-        var tierPrices = (u.prices && u.prices[currentTier]) ? u.prices[currentTier] : ((u.prices && u.prices.tang_03_07) ? u.prices.tang_03_07 : {});
+        var tierPrices = getUnitPricesForFloor(u, currentTier);
 
         if (nameEl) nameEl.textContent = 'Căn Hộ ' + (u.code || u.id);
         if (typeTag) typeTag.textContent = u.typeLabel || u.type;
@@ -494,10 +533,11 @@ function lalalay_sync_display_page( $config ) {
             if (mainPriceEl) mainPriceEl.textContent = pSom + (pSom.indexOf('tỷ') === -1 && pSom !== 'Đang cập nhật' ? ' VNĐ' : '');
             if (priceNoteEl) priceNoteEl.textContent = 'Giá ' + (fObj ? fObj.name : currentTier) + ' theo phương án Thanh toán sớm (Đã gồm VAT & KPBT)';
 
-            if (currentTier === 'tang_03_07') {
+            var isLalakey = (fObj && fObj.tierKey === 'tang_03_07') || currentTier === 'tang_03_07';
+            if (isLalakey) {
                 var r1 = document.createElement('div');
                 r1.className = 'llr-pay-row';
-                r1.innerHTML = '<span class="llr-pay-name">⚡ Tiến độ siêu giãn:</span><strong class="llr-pay-val">' + (tierPrices.sg || '--') + '</strong>';
+                r1.innerHTML = '<span class="llr-pay-name">⚡ Tiến độ siêu giãn:</span><strong class="llr-pay-val">' + (tierPrices.sg || tierPrices.td || '--') + '</strong>';
                 paymentListEl.appendChild(r1);
 
                 var r2 = document.createElement('div');
@@ -563,8 +603,9 @@ function lalalay_sync_display_page( $config ) {
                 }
             }
 
-            if (fPrice !== 'all' && u.prices && u.prices[currentTier] && u.prices[currentTier].som) {
-                var pSom = parseFloat(u.prices[currentTier].som.replace(',', '.'));
+            var tierP = getUnitPricesForFloor(u, currentTier);
+            if (fPrice !== 'all' && tierP && tierP.som) {
+                var pSom = parseFloat(tierP.som.replace(',', '.'));
                 if (fPrice === 'under_3' && pSom >= 3) match = false;
                 if (fPrice === '3_5' && (pSom < 3 || pSom > 5)) match = false;
                 if (fPrice === '5_7' && (pSom < 5 || pSom > 7)) match = false;
@@ -600,7 +641,7 @@ function lalalay_sync_display_page( $config ) {
             var u = unitsData[uid];
             if (!isUnitInContext(u)) return;
 
-            var p = (u.prices && u.prices[currentTier]) ? u.prices[currentTier] : {};
+            var p = getUnitPricesForFloor(u, currentTier);
             var isSel = (uid === selectedUnitId) ? ' selected' : '';
             var typeClass = 'type-' + (u.type || '').toLowerCase();
 
@@ -676,7 +717,7 @@ function lalalay_sync_display_page( $config ) {
         var fObj = getActiveFloorObj();
         var bObj = getActiveBuildingObj();
         var tierName = (bObj.name || currentBuilding) + ' - ' + (fObj ? fObj.name : currentTier);
-        var p = (u.prices && u.prices[currentTier]) ? u.prices[currentTier] : {};
+        var p = getUnitPricesForFloor(u, currentTier);
         var priceStr = p.som || '';
 
         document.querySelectorAll('.wpcf7-form').forEach(function(form) {
@@ -918,7 +959,7 @@ function lalalay_get_template_markup( $img_floor, $img_saban, $img_phoicanh ) {
                 </div>
 
                 <div class="llr-filter-group llr-tier-group">
-                    <label class="llr-label">Khoảng tầng:</label>
+                    <label class="llr-label">Chọn tầng:</label>
                     <div class="llr-btn-group" id="llr-tier-selector">
                         <button type="button" class="llr-btn-pill active" data-tier="tang_03_07">Tầng 03–07 (Quỹ Lalakey)</button>
                         <button type="button" class="llr-btn-pill" data-tier="tang_08_20">Tầng 08–20 (Quỹ Thường)</button>
@@ -1180,8 +1221,8 @@ function lalalay_render_floorplan_admin_page() {
     <div class="wrap llr-admin-wrap">
         <div class="llr-adm-header">
             <div class="llr-adm-title-box">
-                <h1>🏛️ Quản Trị Mặt Bằng, Tòa Nhà & Căn Hộ</h1>
-                <p>Chỉnh sửa trực quan: <strong>Chọn Tòa &rarr; Chọn Tầng &rarr; Tải Ảnh Mặt Bằng &rarr; Vẽ/Khoanh Căn & Tải Ảnh Căn Hộ</strong>. Tự động tối ưu lưu trữ nhẹ nhàng, không làm chậm website.</p>
+                <h1>🏛️ Quản Trị Mặt Bằng, Tòa Nhà & Từng Căn Hộ</h1>
+                <p>Chỉnh sửa trực quan: <strong>Chọn Tòa &rarr; Chọn từng Tầng (hoặc tích nhiều tầng chung mặt bằng) &rarr; Tải Ảnh Mặt Bằng &rarr; Vẽ từng Căn Hộ</strong>.</p>
             </div>
             <div class="llr-adm-actions">
                 <a href="<?php echo esc_url( $preview_url ); ?>" target="_blank" class="button button-secondary llr-btn-view">
@@ -1199,16 +1240,17 @@ function lalalay_render_floorplan_admin_page() {
             <!-- Left Column: Visual Canvas Drawer -->
             <div class="llr-adm-canvas-col">
                 <div class="llr-adm-card">
-                    <div class="llr-adm-card-header">
-                        <div class="llr-adm-tool-selector" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                    <div class="llr-adm-card-header" style="flex-wrap:wrap; gap:10px;">
+                        <div class="llr-adm-tool-selector" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
                             <span id="llr-adm-canvas-badge" style="background:#080e18; color:#c59b27; padding:5px 12px; border-radius:6px; font-weight:800; font-size:12px;">Tòa LALA 1</span>
-                            <label><strong>Tầng đang xem:</strong></label>
+                            <label><strong>Tầng:</strong></label>
                             <select id="llr-adm-tier-select"></select>
                         </div>
-                        <div class="llr-adm-canvas-tools">
+                        <div class="llr-adm-canvas-tools" style="flex-wrap:wrap;">
                             <button type="button" id="llr-tool-select" class="button button-secondary active" title="Chế độ chọn căn và kéo chỉnh đỉnh">🖐️ Kéo chỉnh điểm</button>
                             <button type="button" id="llr-tool-draw" class="button button-secondary" title="Bấm các điểm để vẽ vùng căn mới">✏️ Vẽ vùng mới</button>
-                            <button type="button" id="llr-tool-reset" class="button button-secondary" title="Khôi phục lại tọa độ trước đó">🔄 Đặt lại</button>
+                            <button type="button" id="llr-tool-clear-poly" class="button button-secondary" title="Xóa vùng khoanh của căn đang chọn">🧹 Xóa vùng căn này</button>
+                            <button type="button" id="llr-tool-clear-all" class="button button-secondary" style="color:#dc2626;" title="Xóa toàn bộ khoanh vùng hiện có">🗑️ Xóa hết vùng vẽ</button>
                         </div>
                     </div>
 
@@ -1278,17 +1320,17 @@ function lalalay_render_floorplan_admin_page() {
 
                     <div class="llr-adm-coords-info">
                         <span id="llr-adm-mouse-coords">Tọa độ chuột: (0, 0)</span>
-                        <span id="llr-adm-active-unit-coords">Vùng đang chọn: --</span>
+                        <span id="llr-adm-active-unit-coords">Vùng đang chọn: Chưa khoanh vùng</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Right Column: Building / Floor / Floorplan Image + Unit Info Form -->
+            <!-- Right Column: Building / Floor / Multi-Floor Shared Map + Unit Info Form -->
             <div class="llr-adm-form-col">
-                <!-- Card 1: Chọn Tòa, Chọn Tầng & Tải Ảnh Mặt Bằng -->
+                <!-- Card 1: Chọn Tòa, Chọn Tầng & Tích Chọn Nhiều Tầng Chung Mặt Bằng -->
                 <div class="llr-adm-card" style="margin-bottom: 16px;">
                     <div class="llr-adm-card-header" style="margin-bottom:12px; padding-bottom:10px;">
-                        <h2>🏢 Chọn Tòa, Tầng & Ảnh Mặt Bằng</h2>
+                        <h2>🏢 Chọn Tòa, Tầng & Mặt Bằng</h2>
                     </div>
 
                     <div class="llr-form-row col-2">
@@ -1300,18 +1342,19 @@ function lalalay_render_floorplan_admin_page() {
                             </div>
                         </div>
                         <div class="llr-field">
-                            <label>2. Chọn Tầng / Quỹ tầng:</label>
+                            <label>2. Chọn từng Tầng:</label>
                             <div style="display:flex; gap:6px;">
                                 <select id="adm-f-floor" style="flex:1; font-weight:700;"></select>
                                 <button type="button" id="llr-adm-btn-add-floor" class="button button-secondary" title="Thêm Tầng mới">➕ Tầng</button>
+                                <button type="button" id="llr-adm-btn-del-floor" class="button button-link-delete" style="color:#dc2626;" title="Xóa tầng này">🗑️</button>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Vùng tải ảnh mặt bằng -->
+                    <!-- Vùng tải ảnh mặt bằng + tích chọn nhiều tầng chung mặt bằng -->
                     <div class="llr-upload-box">
                         <div class="llr-upload-header">
-                            <strong>🖼️ Ảnh Mặt Bằng (<span id="adm-lbl-floor-img-title">Tầng 03–07</span>)</strong>
+                            <strong>🖼️ Ảnh Mặt Bằng (<span id="adm-lbl-floor-img-title">Tầng 03</span>)</strong>
                             <button type="button" id="llr-adm-btn-upload-floor" class="button button-primary" style="background:#080e18!important; border-color:#080e18!important;">📤 Tải / Chọn Ảnh Mặt Bằng</button>
                         </div>
                         <div class="llr-upload-preview-row">
@@ -1321,9 +1364,24 @@ function lalalay_render_floorplan_admin_page() {
                             <div style="flex:1;">
                                 <label style="font-size:11px; color:#64748b; font-weight:700;">Link ảnh tĩnh (WebP/JPG/PNG):</label>
                                 <input type="text" id="adm-f-floor-image" placeholder="https://.../mat-bang.webp" style="width:100%; font-size:12px; margin-top:3px;" />
-                                <div style="font-size:11px; color:#64748b; margin-top:4px;">💡 Ảnh tải qua thư viện WordPress sẽ lưu thành file tĩnh nhẹ, không làm nặng web.</div>
+                                <div style="font-size:11px; color:#64748b; margin-top:4px;">💡 Tải qua thư viện WordPress sẽ lưu thành file tĩnh nhẹ, không làm nặng web.</div>
                             </div>
                         </div>
+
+                        <!-- Tích chọn nhiều tầng nếu chung mặt bằng -->
+                        <div class="llr-multi-floor-box" style="margin-top:12px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+                                <strong style="font-size:12px; color:#0f172a;">☑️ Tích chọn nhiều tầng nếu dùng chung mặt bằng này:</strong>
+                                <span id="adm-shared-floor-badge" class="llr-dir-preview">1 tầng</span>
+                            </div>
+                            <div class="llr-quick-floor-btns" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+                                <button type="button" id="llr-btn-sf-all" class="button button-small">Chọn tất cả</button>
+                                <button type="button" id="llr-btn-sf-none" class="button button-small">Chỉ tầng đang xem</button>
+                                <button type="button" id="llr-btn-sf-apply" class="button button-small button-primary" style="background:#c59b27!important; border-color:#c59b27!important;">✅ Áp dụng ảnh mặt bằng cho các tầng đã tích</button>
+                            </div>
+                            <div class="llr-floors-check-grid" id="adm-shared-floors-checks"></div>
+                        </div>
+
                         <details style="margin-top:8px;">
                             <summary style="font-size:12px; font-weight:700; color:#475569; cursor:pointer;">⚙️ Tải ảnh Sa bàn & Phối cảnh 3D (Tùy chọn)</summary>
                             <div class="llr-form-row col-2" style="margin-top:8px; margin-bottom:0;">
@@ -1377,15 +1435,22 @@ function lalalay_render_floorplan_admin_page() {
                                 <div style="flex:1;">
                                     <label style="font-size:11px; color:#64748b; font-weight:700;">Link ảnh căn hộ (tự điền khi tải ảnh):</label>
                                     <input type="text" id="adm-f-unit-image" placeholder="Chưa gắn ảnh riêng cho căn này..." style="width:100%; font-size:12px; margin-top:3px;" />
-                                    <div style="margin-top:6px;">
-                                        <label style="font-size:11px; color:#334155; font-weight:700; display:inline;">Phạm vi hiển thị căn: </label>
-                                        <select id="adm-f-floorScope" style="width:auto; font-size:11px; padding:2px 6px; height:26px;">
-                                            <option value="all">Cả tòa (Mặt bằng điển hình)</option>
-                                            <option value="current">Chỉ tầng đang chọn</option>
-                                        </select>
-                                    </div>
                                 </div>
                             </div>
+                        </div>
+
+                        <!-- Tích chọn các tầng có căn hộ này -->
+                        <div class="llr-dir-fieldset" style="margin-bottom:14px;">
+                            <div class="llr-dir-header">
+                                <label>🏢 <strong>Căn này hiển thị ở các tầng (chọn nhiều tầng chung mặt bằng):</strong></label>
+                                <span id="adm-unit-floors-preview" class="llr-dir-preview">Tất cả tầng</span>
+                            </div>
+                            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+                                <button type="button" id="llr-btn-uf-all" class="button button-small">Cả tòa (Tất cả tầng)</button>
+                                <button type="button" id="llr-btn-uf-shared" class="button button-small">Theo tầng chung mặt bằng ở trên</button>
+                                <button type="button" id="llr-btn-uf-current" class="button button-small">Chỉ tầng đang xem</button>
+                            </div>
+                            <div class="llr-floors-check-grid" id="adm-unit-floors-checks"></div>
                         </div>
 
                         <div class="llr-form-row col-2">
@@ -1492,55 +1557,24 @@ function lalalay_render_floorplan_admin_page() {
                             </div>
                         </div>
 
-                        <!-- Price box Tầng 03-07 -->
-                        <div class="llr-price-fieldset" id="adm-price-box-t37">
-                            <h4>💰 Giá Quỹ Lalakey (Tầng 03–07)</h4>
-                            <div class="llr-form-row col-2">
-                                <div class="llr-field">
-                                    <label>Giá TT Sớm (gồm VAT & KPBT):</label>
-                                    <input type="text" id="adm-f-p-t37-som" placeholder="VD: 4.04 – 4.43 tỷ" />
-                                </div>
-                                <div class="llr-field">
-                                    <label>Giá Tiến độ siêu giãn:</label>
-                                    <input type="text" id="adm-f-p-t37-sg" placeholder="VD: 4.15 – 4.55 tỷ" />
-                                </div>
+                        <!-- Bảng Giá Theo Tầng Đang Chọn -->
+                        <div class="llr-price-fieldset">
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+                                <h4 style="margin:0;">💰 Bảng Giá (<span id="adm-price-floor-title">Tầng 03</span>)</h4>
+                                <button type="button" id="llr-adm-btn-copy-price-floors" class="button button-small">📋 Áp dụng giá này cho các tầng chung mặt bằng</button>
                             </div>
-                        </div>
-
-                        <!-- Price box Tầng 08-20 -->
-                        <div class="llr-price-fieldset" id="adm-price-box-t820">
-                            <h4>📅 Giá Quỹ Thường (Tầng 08–20)</h4>
                             <div class="llr-form-row col-3">
                                 <div class="llr-field">
                                     <label>Giá TT Sớm:</label>
-                                    <input type="text" id="adm-f-p-t820-som" placeholder="VD: 4.02 – 4.39 tỷ" />
+                                    <input type="text" id="adm-f-p-som" placeholder="VD: 4.04 – 4.43 tỷ" />
                                 </div>
                                 <div class="llr-field">
-                                    <label>Giá Tiến độ chuẩn:</label>
-                                    <input type="text" id="adm-f-p-t820-td" placeholder="VD: 4.32 – 4.72 tỷ" />
+                                    <label>Giá Tiến độ / Siêu giãn:</label>
+                                    <input type="text" id="adm-f-p-td" placeholder="VD: 4.15 – 4.55 tỷ" />
                                 </div>
                                 <div class="llr-field">
-                                    <label>Giá Vay 70% HTLS 0%:</label>
-                                    <input type="text" id="adm-f-p-t820-vay" placeholder="VD: 4.72 – 5.15 tỷ" />
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Dynamic Price box cho các tầng mới thêm -->
-                        <div class="llr-price-fieldset" id="adm-price-box-custom" style="display:none; background:#f0fdf4; border-color:#bbf7d0;">
-                            <h4 style="color:#166534;">🏷️ Giá Riêng Tầng Đang Chọn (<span id="adm-custom-floor-name"></span>)</h4>
-                            <div class="llr-form-row col-3">
-                                <div class="llr-field">
-                                    <label>Giá TT Sớm:</label>
-                                    <input type="text" id="adm-f-p-cust-som" placeholder="VD: 4.20 – 4.50 tỷ" />
-                                </div>
-                                <div class="llr-field">
-                                    <label>Giá Tiến độ:</label>
-                                    <input type="text" id="adm-f-p-cust-td" placeholder="VD: 4.40 – 4.70 tỷ" />
-                                </div>
-                                <div class="llr-field">
-                                    <label>Giá Vay 70%:</label>
-                                    <input type="text" id="adm-f-p-cust-vay" placeholder="VD: 4.80 – 5.10 tỷ" />
+                                    <label>Giá Vay 70% HTLS:</label>
+                                    <input type="text" id="adm-f-p-vay" placeholder="VD: 4.72 – 5.15 tỷ" />
                                 </div>
                             </div>
                         </div>
@@ -1559,7 +1593,7 @@ function lalalay_render_floorplan_admin_page() {
     .llr-btn-save { background: linear-gradient(135deg, #c59b27, #dfa21a) !important; border-color: #c59b27 !important; color: #fff !important; font-weight: 800 !important; font-size: 14px !important; }
     .llr-btn-save:hover { background: #b48a1d !important; }
     .llr-btn-view { color: #0f172a !important; font-weight: 700 !important; }
-    .llr-adm-main-layout { display: grid; grid-template-columns: 1fr 510px; gap: 20px; align-items: start; }
+    .llr-adm-main-layout { display: grid; grid-template-columns: 1fr 520px; gap: 20px; align-items: start; }
     @media (max-width: 1250px) { .llr-adm-main-layout { grid-template-columns: 1fr; } }
     .llr-adm-card { background: #fff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 20px; box-shadow: 0 4px 16px rgba(0,0,0,0.04); }
     .llr-adm-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; }
@@ -1577,13 +1611,20 @@ function lalalay_render_floorplan_admin_page() {
     .llr-thumb-wrap { width: 96px; height: 68px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .llr-thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
+    /* Multi-floor chip grid */
+    .llr-floors-check-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; max-height: 150px; overflow-y: auto; padding: 2px; }
+    .llr-floor-chip { display: flex; align-items: center; gap: 5px; background: #fff; border: 1px solid #cbd5e1; border-radius: 5px; padding: 4px 6px; font-size: 11.5px; font-weight: 600; color: #334155; cursor: pointer; user-select: none; }
+    .llr-floor-chip:hover { border-color: #c59b27; }
+    .llr-floor-chip input[type="checkbox"] { width: auto !important; margin: 0 !important; accent-color: #c59b27; }
+    .llr-floor-chip.checked { background: #fef9e7; border-color: #c59b27; color: #080e18; font-weight: 700; }
+
     /* Fix checkbox stretch bug */
     .llr-field input[type="checkbox"] { width: auto !important; margin: 0 !important; }
     .llr-inline-check-label { display: inline-flex !important; align-items: center !important; gap: 8px !important; cursor: pointer !important; margin: 0 !important; }
 
     /* 8-Direction Checkboxes Grid */
     .llr-dir-fieldset { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
-    .llr-dir-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+    .llr-dir-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; flex-wrap: wrap; }
     .llr-dir-header label { font-size: 12px; color: #334155; }
     .llr-dir-preview { font-size: 11.5px; font-weight: 700; color: #b45309; background: #fef3c7; padding: 2px 8px; border-radius: 4px; }
     .llr-dir-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
@@ -1628,7 +1669,7 @@ function lalalay_render_floorplan_admin_page() {
     .llr-field input, .llr-field select, .llr-field textarea { width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 10px; font-size: 13px; outline: none; }
     .llr-field input:focus, .llr-field select:focus, .llr-field textarea:focus { border-color: #c59b27; box-shadow: 0 0 0 2px rgba(197,155,39,0.2); }
     .llr-price-fieldset { background: #fffcf5; border: 1px solid #fed7aa; border-radius: 8px; padding: 12px; margin-top: 12px; }
-    .llr-price-fieldset h4 { margin: 0 0 10px; font-size: 13px; font-weight: 800; color: #9a3412; }
+    .llr-price-fieldset h4 { margin: 0; font-size: 13px; font-weight: 800; color: #9a3412; }
     .llr-adm-toast { position: fixed; top: 40px; right: 40px; background: #16a34a; color: #fff; padding: 14px 24px; border-radius: 8px; font-weight: 700; font-size: 14px; z-index: 999999; box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
     </style>
 
@@ -1636,10 +1677,13 @@ function lalalay_render_floorplan_admin_page() {
     (function() {
         var fullConfig = <?php echo $config_json; ?>;
         if (!fullConfig.buildings) fullConfig.buildings = {};
+        if (!Array.isArray(fullConfig.polygons)) fullConfig.polygons = [];
+        if (!Array.isArray(fullConfig.badges)) fullConfig.badges = [];
+
         var bKeys = Object.keys(fullConfig.buildings);
         var currentBuilding = bKeys[0] || 'LALA1';
-        var currentTier = (fullConfig.buildings[currentBuilding] && fullConfig.buildings[currentBuilding].floors) ? (Object.keys(fullConfig.buildings[currentBuilding].floors)[0] || 'tang_03_07') : 'tang_03_07';
-        var selectedUnitId = Object.keys(fullConfig.units)[0] || '02';
+        var currentTier = (fullConfig.buildings[currentBuilding] && fullConfig.buildings[currentBuilding].floors) ? (Object.keys(fullConfig.buildings[currentBuilding].floors)[0] || 'tang_03') : 'tang_03';
+        var selectedUnitId = Object.keys(fullConfig.units)[0] || '';
 
         var activeTool = 'select';
         var newDrawPoints = [];
@@ -1666,12 +1710,16 @@ function lalalay_render_floorplan_admin_page() {
         var fPhoiCanhImage = document.getElementById('adm-f-phoicanh-image');
         var lblFloorImgTitle = document.getElementById('adm-lbl-floor-img-title');
 
+        var sharedFloorsChecksWrap = document.getElementById('adm-shared-floors-checks');
+        var sharedFloorBadge = document.getElementById('adm-shared-floor-badge');
+        var unitFloorsChecksWrap = document.getElementById('adm-unit-floors-checks');
+        var unitFloorsPreview = document.getElementById('adm-unit-floors-preview');
+
         var fUnitImage = document.getElementById('adm-f-unit-image');
         var unitThumb = document.getElementById('adm-f-unit-thumb');
         var unitThumbEmpty = document.getElementById('adm-f-unit-thumb-empty');
         var btnClearUnitImg = document.getElementById('llr-adm-btn-clear-unit-img');
         var lblUnitImgCode = document.getElementById('adm-lbl-unit-img-code');
-        var fFloorScope = document.getElementById('adm-f-floorScope');
 
         var polysLayer = document.getElementById('llr-adm-polys-layer');
         var badgesLayer = document.getElementById('llr-adm-badges-layer');
@@ -1710,17 +1758,10 @@ function lalalay_render_floorplan_admin_page() {
         var fFillOp = document.getElementById('adm-f-fill-op');
         var fFillOpVal = document.getElementById('adm-f-fill-op-val');
 
-        var fPt37Som = document.getElementById('adm-f-p-t37-som');
-        var fPt37Sg = document.getElementById('adm-f-p-t37-sg');
-        var fPt820Som = document.getElementById('adm-f-p-t820-som');
-        var fPt820Td = document.getElementById('adm-f-p-t820-td');
-        var fPt820Vay = document.getElementById('adm-f-p-t820-vay');
-
-        var customPriceBox = document.getElementById('adm-price-box-custom');
-        var customFloorName = document.getElementById('adm-custom-floor-name');
-        var fPCustSom = document.getElementById('adm-f-p-cust-som');
-        var fPCustTd = document.getElementById('adm-f-p-cust-td');
-        var fPCustVay = document.getElementById('adm-f-p-cust-vay');
+        var priceFloorTitle = document.getElementById('adm-price-floor-title');
+        var fPSom = document.getElementById('adm-f-p-som');
+        var fPTd = document.getElementById('adm-f-p-td');
+        var fPVay = document.getElementById('adm-f-p-vay');
 
         function hexToRgba(hex, alpha) {
             if (!hex) return 'rgba(197, 155, 39, ' + alpha + ')';
@@ -1731,10 +1772,22 @@ function lalalay_render_floorplan_admin_page() {
             return 'rgba(' + ((num >> 16) & 255) + ', ' + ((num >> 8) & 255) + ', ' + (num & 255) + ', ' + alpha + ')';
         }
 
+        function getActiveBuildingObj() {
+            return fullConfig.buildings[currentBuilding] || { name: currentBuilding, floors: {} };
+        }
+
+        function getActiveFloorObj() {
+            var b = getActiveBuildingObj();
+            return (b.floors && b.floors[currentTier]) ? b.floors[currentTier] : null;
+        }
+
         function isUnitInCurrentContext(u) {
             if (!u) return false;
             var bId = u.building || 'LALA1';
             if (bId !== currentBuilding) return false;
+            if (Array.isArray(u.floors)) {
+                return u.floors.indexOf(currentTier) !== -1;
+            }
             var scope = u.floorScope || 'all';
             if (scope !== 'all' && scope !== currentTier) return false;
             return true;
@@ -1748,6 +1801,7 @@ function lalalay_render_floorplan_admin_page() {
             bindFormEvents();
             bindMediaUploaders();
             bindDrawingEvents();
+            bindMultiFloorButtons();
 
             fSabanImage.value = (fullConfig.images && fullConfig.images.sa_ban) ? fullConfig.images.sa_ban : '';
             fPhoiCanhImage.value = (fullConfig.images && fullConfig.images.phoi_canh) ? fullConfig.images.phoi_canh : '';
@@ -1758,27 +1812,26 @@ function lalalay_render_floorplan_admin_page() {
             buildingSelect.addEventListener('change', function() {
                 switchBuilding(buildingSelect.value);
             });
-
             floorSelectRight.addEventListener('change', function() {
                 switchFloor(floorSelectRight.value);
             });
-
             tierSelectLeft.addEventListener('change', function() {
                 switchFloor(tierSelectLeft.value);
             });
-
             unitSelect.addEventListener('change', function() {
                 selectUnit(unitSelect.value);
             });
 
             document.getElementById('llr-adm-btn-add-building').addEventListener('click', addNewBuilding);
             document.getElementById('llr-adm-btn-add-floor').addEventListener('click', addNewFloor);
+            document.getElementById('llr-adm-btn-del-floor').addEventListener('click', deleteCurrentFloor);
             document.getElementById('llr-adm-btn-add-unit').addEventListener('click', addNewUnit);
             document.getElementById('llr-adm-btn-del-unit').addEventListener('click', deleteCurrentUnit);
 
             document.getElementById('llr-tool-select').addEventListener('click', function() { setTool('select'); });
             document.getElementById('llr-tool-draw').addEventListener('click', function() { setTool('draw'); });
-            document.getElementById('llr-tool-reset').addEventListener('click', resetCurrentPolygon);
+            document.getElementById('llr-tool-clear-poly').addEventListener('click', clearCurrentPolygon);
+            document.getElementById('llr-tool-clear-all').addEventListener('click', clearAllPolygons);
 
             saveBtn.addEventListener('click', saveConfigToServer);
 
@@ -1810,7 +1863,7 @@ function lalalay_render_floorplan_admin_page() {
         }
 
         function populateFloors() {
-            var b = fullConfig.buildings[currentBuilding] || { floors: {} };
+            var b = getActiveBuildingObj();
             var floors = b.floors || {};
             floorSelectRight.innerHTML = '';
             tierSelectLeft.innerHTML = '';
@@ -1832,24 +1885,189 @@ function lalalay_render_floorplan_admin_page() {
             }
             floorSelectRight.value = currentTier;
             tierSelectLeft.value = currentTier;
+
+            renderSharedFloorCheckboxes();
+            renderUnitFloorCheckboxes();
+        }
+
+        function renderSharedFloorCheckboxes() {
+            var b = getActiveBuildingObj();
+            var floors = b.floors || {};
+            var fObj = floors[currentTier];
+            var currentImg = fObj ? (fObj.image || '') : '';
+            sharedFloorsChecksWrap.innerHTML = '';
+            var matchCount = 0;
+
+            Object.keys(floors).forEach(function(fk) {
+                var fl = floors[fk];
+                var isSame = (fk === currentTier) || (currentImg !== '' && fl.image === currentImg);
+                if (isSame) matchCount++;
+
+                var lbl = document.createElement('label');
+                lbl.className = 'llr-floor-chip' + (isSame ? ' checked' : '');
+                var cb = document.createElement('input');
+                cb.type = 'checkbox';
+                cb.value = fk;
+                cb.checked = isSame;
+                cb.addEventListener('change', function() {
+                    lbl.classList.toggle('checked', cb.checked);
+                    updateSharedFloorBadgeCount();
+                });
+                var span = document.createElement('span');
+                span.textContent = fl.name || fk;
+                lbl.appendChild(cb);
+                lbl.appendChild(span);
+                sharedFloorsChecksWrap.appendChild(lbl);
+            });
+            sharedFloorBadge.textContent = matchCount + ' tầng chung mặt bằng';
+        }
+
+        function updateSharedFloorBadgeCount() {
+            var checked = sharedFloorsChecksWrap.querySelectorAll('input[type="checkbox"]:checked').length;
+            sharedFloorBadge.textContent = checked + ' tầng được tích';
+        }
+
+        function renderUnitFloorCheckboxes() {
+            var b = getActiveBuildingObj();
+            var floors = b.floors || {};
+            unitFloorsChecksWrap.innerHTML = '';
+            Object.keys(floors).forEach(function(fk) {
+                var fl = floors[fk];
+                var lbl = document.createElement('label');
+                lbl.className = 'llr-floor-chip';
+                var cb = document.createElement('input');
+                cb.type = 'checkbox';
+                cb.value = fk;
+                cb.addEventListener('change', function() {
+                    lbl.classList.toggle('checked', cb.checked);
+                    syncUnitFloorsFromCheckboxes();
+                });
+                var span = document.createElement('span');
+                span.textContent = fl.name || fk;
+                lbl.appendChild(cb);
+                lbl.appendChild(span);
+                unitFloorsChecksWrap.appendChild(lbl);
+            });
+        }
+
+        function syncUnitFloorsCheckboxesToUI(u) {
+            var b = getActiveBuildingObj();
+            var allKeys = Object.keys(b.floors || {});
+            var uFloors = null;
+            if (u && Array.isArray(u.floors)) {
+                uFloors = u.floors;
+            } else if (u && u.floorScope && u.floorScope !== 'all') {
+                uFloors = [u.floorScope];
+            } else {
+                uFloors = allKeys;
+            }
+
+            var chips = unitFloorsChecksWrap.querySelectorAll('input[type="checkbox"]');
+            chips.forEach(function(cb) {
+                var chk = uFloors.indexOf(cb.value) !== -1;
+                cb.checked = chk;
+                if (cb.parentElement) cb.parentElement.classList.toggle('checked', chk);
+            });
+            updateUnitFloorsPreviewText(uFloors, allKeys);
+        }
+
+        function syncUnitFloorsFromCheckboxes() {
+            var u = fullConfig.units[selectedUnitId];
+            if (!u) return;
+            var b = getActiveBuildingObj();
+            var allKeys = Object.keys(b.floors || {});
+            var selected = [];
+            unitFloorsChecksWrap.querySelectorAll('input[type="checkbox"]').forEach(function(cb) {
+                if (cb.checked) selected.push(cb.value);
+            });
+            u.floors = (selected.length === allKeys.length) ? 'all' : selected;
+            updateUnitFloorsPreviewText(selected, allKeys);
+        }
+
+        function updateUnitFloorsPreviewText(selected, allKeys) {
+            if (selected.length >= allKeys.length && allKeys.length > 0) {
+                unitFloorsPreview.textContent = 'Cả tòa (' + allKeys.length + ' tầng)';
+            } else if (selected.length === 0) {
+                unitFloorsPreview.textContent = 'Chưa chọn tầng';
+            } else {
+                unitFloorsPreview.textContent = selected.length + ' tầng đã chọn';
+            }
+        }
+
+        function bindMultiFloorButtons() {
+            document.getElementById('llr-btn-sf-all').addEventListener('click', function() {
+                sharedFloorsChecksWrap.querySelectorAll('input[type="checkbox"]').forEach(function(cb) {
+                    cb.checked = true;
+                    cb.parentElement.classList.add('checked');
+                });
+                updateSharedFloorBadgeCount();
+            });
+            document.getElementById('llr-btn-sf-none').addEventListener('click', function() {
+                sharedFloorsChecksWrap.querySelectorAll('input[type="checkbox"]').forEach(function(cb) {
+                    cb.checked = (cb.value === currentTier);
+                    cb.parentElement.classList.toggle('checked', cb.checked);
+                });
+                updateSharedFloorBadgeCount();
+            });
+            document.getElementById('llr-btn-sf-apply').addEventListener('click', function() {
+                applyFloorImageToCheckedFloors(fFloorImage.value.trim());
+                alert('Đã áp dụng ảnh mặt bằng cho các tầng bạn đã tích chọn!');
+            });
+
+            document.getElementById('llr-btn-uf-all').addEventListener('click', function() {
+                unitFloorsChecksWrap.querySelectorAll('input[type="checkbox"]').forEach(function(cb) {
+                    cb.checked = true;
+                    cb.parentElement.classList.add('checked');
+                });
+                syncUnitFloorsFromCheckboxes();
+            });
+            document.getElementById('llr-btn-uf-shared').addEventListener('click', function() {
+                var sharedKeys = [];
+                sharedFloorsChecksWrap.querySelectorAll('input[type="checkbox"]:checked').forEach(function(cb) {
+                    sharedKeys.push(cb.value);
+                });
+                unitFloorsChecksWrap.querySelectorAll('input[type="checkbox"]').forEach(function(cb) {
+                    cb.checked = (sharedKeys.indexOf(cb.value) !== -1);
+                    cb.parentElement.classList.toggle('checked', cb.checked);
+                });
+                syncUnitFloorsFromCheckboxes();
+            });
+            document.getElementById('llr-btn-uf-current').addEventListener('click', function() {
+                unitFloorsChecksWrap.querySelectorAll('input[type="checkbox"]').forEach(function(cb) {
+                    cb.checked = (cb.value === currentTier);
+                    cb.parentElement.classList.toggle('checked', cb.checked);
+                });
+                syncUnitFloorsFromCheckboxes();
+            });
+
+            document.getElementById('llr-adm-btn-copy-price-floors').addEventListener('click', function() {
+                var u = fullConfig.units[selectedUnitId];
+                if (!u) return;
+                if (!u.prices) u.prices = {};
+                var count = 0;
+                sharedFloorsChecksWrap.querySelectorAll('input[type="checkbox"]:checked').forEach(function(cb) {
+                    u.prices[cb.value] = {
+                        som: fPSom.value,
+                        td: fPTd.value,
+                        sg: fPTd.value,
+                        vay: fPVay.value
+                    };
+                    count++;
+                });
+                alert('Đã áp dụng bảng giá này cho ' + count + ' tầng chung mặt bằng!');
+            });
         }
 
         function syncFloorImageUI() {
-            var b = fullConfig.buildings[currentBuilding] || { floors: {} };
-            var fObj = (b.floors && b.floors[currentTier]) ? b.floors[currentTier] : null;
+            var fObj = getActiveFloorObj();
             var imgUrl = (fObj && fObj.image) ? fObj.image : ((fullConfig.images && fullConfig.images[currentTier]) ? fullConfig.images[currentTier] : '');
 
             floorImg.src = imgUrl;
             floorThumb.src = imgUrl;
             fFloorImage.value = imgUrl;
             lblFloorImgTitle.textContent = fObj ? fObj.name : currentTier;
-
-            if (currentTier !== 'tang_03_07' && currentTier !== 'tang_08_20') {
-                customPriceBox.style.display = 'block';
-                customFloorName.textContent = fObj ? fObj.name : currentTier;
-            } else {
-                customPriceBox.style.display = 'none';
-            }
+            priceFloorTitle.textContent = fObj ? fObj.name : currentTier;
+            renderSharedFloorCheckboxes();
         }
 
         function switchBuilding(bId) {
@@ -1887,24 +2105,24 @@ function lalalay_render_floorplan_admin_page() {
                 id: bId,
                 name: name,
                 floors: {
-                    'tang_dien_hinh': {
-                        id: 'tang_dien_hinh',
-                        name: 'Tầng điển hình',
+                    'tang_03': {
+                        id: 'tang_03',
+                        name: 'Tầng 03',
                         image: fFloorImage.value || ''
                     }
                 }
             };
             populateBuildings();
             switchBuilding(bId);
-            alert('Đã thêm ' + name + '! Hãy tải Ảnh Mặt Bằng và bấm "Thêm Căn Mới" để khoanh vùng cho tòa này.');
+            alert('Đã thêm ' + name + '! Hãy thêm tầng, tải Ảnh Mặt Bằng và khoanh từng căn cho tòa này.');
         }
 
         function addNewFloor() {
-            var name = prompt('Nhập tên Tầng mới (VD: Tầng 05 - Căn sân vườn, hoặc Tầng 21):');
+            var name = prompt('Nhập tên Tầng mới (VD: Tầng 21 hoặc Tầng 02):');
             if (!name || !name.trim()) return;
             name = name.trim();
             var fId = 'tang_' + Date.now().toString().slice(-6);
-            var b = fullConfig.buildings[currentBuilding];
+            var b = getActiveBuildingObj();
             if (!b.floors) b.floors = {};
             b.floors[fId] = {
                 id: fId,
@@ -1913,6 +2131,21 @@ function lalalay_render_floorplan_admin_page() {
             };
             populateFloors();
             switchFloor(fId);
+        }
+
+        function deleteCurrentFloor() {
+            var b = getActiveBuildingObj();
+            var fKeys = Object.keys(b.floors || {});
+            if (fKeys.length <= 1) {
+                alert('Phải giữ lại ít nhất 1 tầng trong tòa!');
+                return;
+            }
+            if (confirm('Xóa tầng "' + (b.floors[currentTier].name || currentTier) + '"?')) {
+                delete b.floors[currentTier];
+                currentTier = Object.keys(b.floors)[0];
+                populateFloors();
+                switchFloor(currentTier);
+            }
         }
 
         function populateUnitSelect() {
@@ -1924,8 +2157,8 @@ function lalalay_render_floorplan_admin_page() {
                 validIds.push(uid);
                 var opt = document.createElement('option');
                 opt.value = uid;
-                var scopeTag = (u.floorScope && u.floorScope !== 'all') ? ' [Riêng tầng]' : '';
-                opt.textContent = (u.code || ('Căn ' + uid)) + ' (' + (u.type || '') + ' - ' + (u.areaThuy || '') + 'm²)' + scopeTag;
+                var hasPoly = !!getPolygon(uid);
+                opt.textContent = (u.code || ('Căn ' + uid)) + ' (' + (u.type || '') + ' - ' + (u.areaThuy || '') + 'm²)' + (hasPoly ? ' [Đã vẽ]' : ' [Chưa vẽ]');
                 unitSelect.appendChild(opt);
             });
             if (validIds.length > 0) {
@@ -1937,7 +2170,7 @@ function lalalay_render_floorplan_admin_page() {
                 selectedUnitId = '';
                 var emptyOpt = document.createElement('option');
                 emptyOpt.value = '';
-                emptyOpt.textContent = '-- Chưa có căn nào ở tầng/tòa này (Bấm + Thêm Căn Mới) --';
+                emptyOpt.textContent = '-- Chưa có căn nào ở tầng này (Bấm + Thêm Căn Mới) --';
                 unitSelect.appendChild(emptyOpt);
             }
         }
@@ -1949,7 +2182,7 @@ function lalalay_render_floorplan_admin_page() {
             renderSVG();
 
             var p = getPolygon(uid);
-            activeUnitCoordsInfo.textContent = 'Vùng đang chọn: ' + (p ? p.id + ' (' + (p.points.trim().split(/\s+/).length) + ' đỉnh)' : 'Chưa có tọa độ');
+            activeUnitCoordsInfo.textContent = p ? ('Vùng ' + p.id + ' (' + (p.points.trim().split(/\s+/).length) + ' đỉnh)') : 'Vùng đang chọn: Chưa khoanh vùng';
         }
 
         function syncDirectionCheckboxes(checkboxes, previewEl, dirStr) {
@@ -1987,13 +2220,12 @@ function lalalay_render_floorplan_admin_page() {
             fIsCorner.checked = !!u.isCorner;
             fAreaThuy.value = u.areaThuy || '';
             fAreaTim.value = u.areaTim || '';
-            fFloorScope.value = (u.floorScope && u.floorScope !== 'all') ? 'current' : 'all';
 
+            syncUnitFloorsCheckboxesToUI(u);
             syncDirectionCheckboxes(fBalconyChecks, fBalconyPreview, u.balconyDir || '');
             syncDirectionCheckboxes(fDoorChecks, fDoorPreview, u.doorDir || '');
             fView.value = u.view || '';
 
-            // Unit image preview
             fUnitImage.value = u.image || '';
             syncUnitImagePreview(u.image || '');
 
@@ -2009,21 +2241,17 @@ function lalalay_render_floorplan_admin_page() {
             fFillOp.value = fo;
             fFillOpVal.textContent = fo + '%';
 
-            var pT37 = (u.prices && u.prices.tang_03_07) ? u.prices.tang_03_07 : {};
-            fPt37Som.value = pT37.som || '';
-            fPt37Sg.value = pT37.sg || '';
-
-            var pT820 = (u.prices && u.prices.tang_08_20) ? u.prices.tang_08_20 : {};
-            fPt820Som.value = pT820.som || '';
-            fPt820Td.value = pT820.td || '';
-            fPt820Vay.value = pT820.vay || '';
-
-            if (currentTier !== 'tang_03_07' && currentTier !== 'tang_08_20') {
-                var pCust = (u.prices && u.prices[currentTier]) ? u.prices[currentTier] : {};
-                fPCustSom.value = pCust.som || '';
-                fPCustTd.value = pCust.td || '';
-                fPCustVay.value = pCust.vay || '';
+            // Load price for current floor or tier fallback
+            var fObj = getActiveFloorObj();
+            var p = {};
+            if (u.prices && u.prices[currentTier]) {
+                p = u.prices[currentTier];
+            } else if (u.prices && fObj && fObj.tierKey && u.prices[fObj.tierKey]) {
+                p = u.prices[fObj.tierKey];
             }
+            fPSom.value = p.som || '';
+            fPTd.value = p.td || p.sg || '';
+            fPVay.value = p.vay || '';
         }
 
         function syncUnitImagePreview(url) {
@@ -2042,7 +2270,7 @@ function lalalay_render_floorplan_admin_page() {
 
         function openWPMediaPicker(title, onSelect) {
             if (typeof wp === 'undefined' || !wp.media) {
-                var manualUrl = prompt(title + ' — Nhập URL ảnh trực tiếp (hoặc tải lại trang nếu wp.media chưa nạp):');
+                var manualUrl = prompt(title + ' — Nhập URL ảnh trực tiếp:');
                 if (manualUrl) onSelect(manualUrl.trim());
                 return;
             }
@@ -2062,17 +2290,15 @@ function lalalay_render_floorplan_admin_page() {
         }
 
         function bindMediaUploaders() {
-            // Upload Floorplan Image
             document.getElementById('llr-adm-btn-upload-floor').addEventListener('click', function() {
                 openWPMediaPicker('Chọn hoặc Tải lên Ảnh Mặt Bằng', function(url) {
-                    applyFloorImageUpdate(url);
+                    applyFloorImageToCheckedFloors(url);
                 });
             });
             fFloorImage.addEventListener('change', function() {
-                applyFloorImageUpdate(fFloorImage.value.trim());
+                applyFloorImageToCheckedFloors(fFloorImage.value.trim());
             });
 
-            // Upload Sa Ban & Phoi Canh
             document.getElementById('llr-adm-btn-upload-saban').addEventListener('click', function() {
                 openWPMediaPicker('Chọn Ảnh Sa Bàn', function(url) {
                     fSabanImage.value = url;
@@ -2097,7 +2323,6 @@ function lalalay_render_floorplan_admin_page() {
                 fullConfig.images.phoi_canh = fPhoiCanhImage.value.trim();
             });
 
-            // Upload Unit Image
             document.getElementById('llr-adm-btn-upload-unit').addEventListener('click', function() {
                 if (!selectedUnitId || !fullConfig.units[selectedUnitId]) {
                     alert('Vui lòng chọn hoặc tạo một căn hộ trước!');
@@ -2120,23 +2345,31 @@ function lalalay_render_floorplan_admin_page() {
             });
         }
 
-        function applyFloorImageUpdate(url) {
-            var b = fullConfig.buildings[currentBuilding];
-            if (b && b.floors && b.floors[currentTier]) {
-                b.floors[currentTier].image = url;
+        function applyFloorImageToCheckedFloors(url) {
+            var b = getActiveBuildingObj();
+            var checked = [];
+            sharedFloorsChecksWrap.querySelectorAll('input[type="checkbox"]:checked').forEach(function(cb) {
+                checked.push(cb.value);
+            });
+            if (checked.indexOf(currentTier) === -1) checked.push(currentTier);
+
+            if (b && b.floors) {
+                checked.forEach(function(fk) {
+                    if (b.floors[fk]) b.floors[fk].image = url;
+                });
             }
             if (!fullConfig.images) fullConfig.images = {};
             fullConfig.images[currentTier] = url;
             fFloorImage.value = url;
             floorImg.src = url;
             floorThumb.src = url;
+            updateSharedFloorBadgeCount();
         }
 
         function bindFormEvents() {
             var inputs = [
                 fCode, fType, fTypeLabel, fIsCorner, fAreaThuy, fAreaTim,
-                fFloorScope, fView, fPt37Som, fPt37Sg, fPt820Som, fPt820Td, fPt820Vay,
-                fPCustSom, fPCustTd, fPCustVay
+                fView, fPSom, fPTd, fPVay
             ];
             inputs.forEach(function(inp) {
                 if (!inp) return;
@@ -2196,26 +2429,16 @@ function lalalay_render_floorplan_admin_page() {
             u.view = fView.value;
             u.image = fUnitImage.value.trim();
             u.building = u.building || currentBuilding;
-            u.floorScope = (fFloorScope.value === 'current') ? currentTier : 'all';
 
             lblUnitImgCode.textContent = u.code || selectedUnitId;
 
             if (!u.prices) u.prices = {};
-            if (!u.prices.tang_03_07) u.prices.tang_03_07 = {};
-            u.prices.tang_03_07.som = fPt37Som.value;
-            u.prices.tang_03_07.sg = fPt37Sg.value;
-
-            if (!u.prices.tang_08_20) u.prices.tang_08_20 = {};
-            u.prices.tang_08_20.som = fPt820Som.value;
-            u.prices.tang_08_20.td = fPt820Td.value;
-            u.prices.tang_08_20.vay = fPt820Vay.value;
-
-            if (currentTier !== 'tang_03_07' && currentTier !== 'tang_08_20') {
-                if (!u.prices[currentTier]) u.prices[currentTier] = {};
-                u.prices[currentTier].som = fPCustSom.value;
-                u.prices[currentTier].td = fPCustTd.value;
-                u.prices[currentTier].vay = fPCustVay.value;
-            }
+            u.prices[currentTier] = {
+                som: fPSom.value,
+                td: fPTd.value,
+                sg: fPTd.value,
+                vay: fPVay.value
+            };
         }
 
         function bindDrawingEvents() {
@@ -2287,7 +2510,6 @@ function lalalay_render_floorplan_admin_page() {
             badgesLayer.innerHTML = '';
             handlesLayer.innerHTML = '';
 
-            // Render Polygons in current building/floor context
             fullConfig.polygons.forEach(function(item) {
                 var u = fullConfig.units[item.id];
                 if (u && !isUnitInCurrentContext(u)) return;
@@ -2322,7 +2544,6 @@ function lalalay_render_floorplan_admin_page() {
                 polysLayer.appendChild(poly);
             });
 
-            // Render Price Badges
             fullConfig.badges.forEach(function(item) {
                 var u = fullConfig.units[item.id];
                 if (u && !isUnitInCurrentContext(u)) return;
@@ -2348,7 +2569,6 @@ function lalalay_render_floorplan_admin_page() {
                 badgesLayer.appendChild(rect);
             });
 
-            // Render Draggable Vertex Handles for active unit
             if (activeTool === 'select' && selectedUnitId) {
                 var curPoly = getPolygon(selectedUnitId);
                 if (curPoly && curPoly.points) {
@@ -2600,19 +2820,30 @@ function lalalay_render_floorplan_admin_page() {
             curPoly.fillOpacity = drawFillOpacity;
 
             setTool('select');
+            populateUnitSelect();
             loadUnitToForm(selectedUnitId);
             renderSVG();
             activeUnitCoordsInfo.textContent = 'Đã lưu vùng căn ' + selectedUnitId + ' (' + newDrawPoints.length + ' đỉnh)';
         }
 
-        function resetCurrentPolygon() {
+        function clearCurrentPolygon() {
             if (!selectedUnitId) return;
-            if (confirm('Khôi phục vùng căn hộ này về hình chữ nhật mặc định?')) {
-                var curPoly = getPolygon(selectedUnitId);
-                if (curPoly) {
-                    curPoly.points = '200,300 350,300 350,450 200,450';
-                    renderSVG();
-                }
+            if (confirm('Xóa khoanh vùng của căn ' + (fCode.value || selectedUnitId) + '?')) {
+                fullConfig.polygons = fullConfig.polygons.filter(function(p) { return p.id !== selectedUnitId; });
+                fullConfig.badges = fullConfig.badges.filter(function(b) { return b.id !== selectedUnitId; });
+                populateUnitSelect();
+                renderSVG();
+                activeUnitCoordsInfo.textContent = 'Đã xóa vùng khoanh của căn ' + selectedUnitId;
+            }
+        }
+
+        function clearAllPolygons() {
+            if (confirm('Bạn có chắc muốn XÓA TẤT CẢ khoanh vùng trên toàn bản đồ? (Thông tin và giá các căn vẫn giữ nguyên)')) {
+                fullConfig.polygons = [];
+                fullConfig.badges = [];
+                populateUnitSelect();
+                renderSVG();
+                activeUnitCoordsInfo.textContent = 'Đã xóa toàn bộ khoanh vùng';
             }
         }
 
@@ -2626,11 +2857,17 @@ function lalalay_render_floorplan_admin_page() {
                 return;
             }
 
+            var checkedFloors = [];
+            sharedFloorsChecksWrap.querySelectorAll('input[type="checkbox"]:checked').forEach(function(cb) {
+                checkedFloors.push(cb.value);
+            });
+            var allKeys = Object.keys((getActiveBuildingObj().floors) || {});
+
             fullConfig.units[newId] = {
                 id: newId,
                 code: (newCode.indexOf('-') !== -1) ? newCode : (currentBuilding + '-' + newCode),
                 building: currentBuilding,
-                floorScope: (currentBuilding === 'LALA1') ? 'all' : currentTier,
+                floors: (checkedFloors.length > 0 && checkedFloors.length < allKeys.length) ? checkedFloors : 'all',
                 type: '2PN',
                 typeLabel: '2 Phòng Ngủ',
                 areaThuy: 65,
@@ -2640,32 +2877,14 @@ function lalalay_render_floorplan_admin_page() {
                 isCorner: false,
                 view: 'View nội khu',
                 image: '',
-                prices: {
-                    tang_03_07: { som: '3.80 – 4.10 tỷ', sg: '3.95 – 4.25 tỷ' },
-                    tang_08_20: { som: '3.90 – 4.20 tỷ', td: '4.15 – 4.45 tỷ', vay: '4.50 – 4.80 tỷ' }
-                }
+                prices: {}
             };
-
-            fullConfig.polygons.push({
-                id: newId,
-                points: '250,320 400,320 400,450 250,450',
-                color: drawColor || '#c59b27',
-                strokeWidth: 2,
-                fillOpacity: 0.2
-            });
-
-            fullConfig.badges.push({
-                id: newId,
-                x: 280,
-                y: 470,
-                w: 90,
-                h: 55
-            });
+            fullConfig.units[newId].prices[currentTier] = { som: '', td: '', vay: '' };
 
             selectedUnitId = newId;
             populateUnitSelect();
             selectUnit(newId);
-            alert('Đã thêm căn ' + fullConfig.units[newId].code + '! Bạn có thể dùng "✏️ Vẽ vùng mới" hoặc kéo các điểm trên mặt bằng.');
+            setTool('draw');
         }
 
         function deleteCurrentUnit() {
