@@ -1222,9 +1222,10 @@ function lalalay_render_floorplan_admin_page() {
         <div class="llr-adm-header">
             <div class="llr-adm-title-box">
                 <h1>🏛️ Quản Trị Mặt Bằng, Tòa Nhà & Từng Căn Hộ</h1>
-                <p>Chỉnh sửa trực quan: <strong>Chọn Tòa &rarr; Chọn từng Tầng (hoặc tích nhiều tầng chung mặt bằng) &rarr; Tải Ảnh Mặt Bằng &rarr; Vẽ từng Căn Hộ</strong>.</p>
+                <p>Chỉnh sửa trực quan: <strong>Chọn Tòa &rarr; Chọn từng Tầng (hoặc tích nhiều tầng chung mặt bằng) &rarr; Tải Ảnh &rarr; Vẽ từng Căn Hộ &rarr; Đánh dấu Xong & Lưu</strong>.</p>
             </div>
             <div class="llr-adm-actions">
+                <span id="llr-adm-top-progress" style="background:rgba(255,255,255,0.12); color:#fde68a; padding:6px 12px; border-radius:6px; font-size:12.5px; font-weight:700;">Tiến độ: 0/0 căn xong</span>
                 <a href="<?php echo esc_url( $preview_url ); ?>" target="_blank" class="button button-secondary llr-btn-view">
                     <span class="dashicons dashicons-external" style="margin-top:4px;"></span> Xem Trang Hiển Thị
                 </a>
@@ -1243,8 +1244,7 @@ function lalalay_render_floorplan_admin_page() {
                     <div class="llr-adm-card-header" style="flex-wrap:wrap; gap:10px;">
                         <div class="llr-adm-tool-selector" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
                             <span id="llr-adm-canvas-badge" style="background:#080e18; color:#c59b27; padding:5px 12px; border-radius:6px; font-weight:800; font-size:12px;">Tòa LALA 1</span>
-                            <label><strong>Tầng:</strong></label>
-                            <select id="llr-adm-tier-select"></select>
+                            <span id="llr-adm-canvas-floor-label" style="background:#fef3c7; color:#92400e; padding:5px 12px; border-radius:6px; font-weight:800; font-size:12.5px; border:1px solid #fcd34d;">📍 Đang xem: Tầng 03</span>
                         </div>
                         <div class="llr-adm-canvas-tools" style="flex-wrap:wrap;">
                             <button type="button" id="llr-tool-select" class="button button-secondary active" title="Chế độ chọn căn và kéo chỉnh đỉnh">🖐️ Kéo chỉnh điểm</button>
@@ -1325,12 +1325,12 @@ function lalalay_render_floorplan_admin_page() {
                 </div>
             </div>
 
-            <!-- Right Column: Building / Floor / Multi-Floor Shared Map + Unit Info Form -->
+            <!-- Right Column: Single Building/Floor Picker + Unit Info & Save -->
             <div class="llr-adm-form-col">
-                <!-- Card 1: Chọn Tòa, Chọn Tầng & Tích Chọn Nhiều Tầng Chung Mặt Bằng -->
+                <!-- Card 1: KHU VỰC DUY NHẤT Chọn Tòa, Chọn Tầng & Tích Chọn Nhiều Tầng Chung Mặt Bằng -->
                 <div class="llr-adm-card" style="margin-bottom: 16px;">
                     <div class="llr-adm-card-header" style="margin-bottom:12px; padding-bottom:10px;">
-                        <h2>🏢 Chọn Tòa, Tầng & Mặt Bằng</h2>
+                        <h2>🏢 Chọn Tòa, Tầng & Ảnh Mặt Bằng</h2>
                     </div>
 
                     <div class="llr-form-row col-2">
@@ -1368,7 +1368,7 @@ function lalalay_render_floorplan_admin_page() {
                             </div>
                         </div>
 
-                        <!-- Tích chọn nhiều tầng nếu chung mặt bằng -->
+                        <!-- Tích chọn nhiều tầng nếu chung mặt bằng (DUY NHẤT 1 chỗ) -->
                         <div class="llr-multi-floor-box" style="margin-top:12px; padding-top:10px; border-top:1px dashed #cbd5e1;">
                             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
                                 <strong style="font-size:12px; color:#0f172a;">☑️ Tích chọn nhiều tầng nếu dùng chung mặt bằng này:</strong>
@@ -1377,7 +1377,7 @@ function lalalay_render_floorplan_admin_page() {
                             <div class="llr-quick-floor-btns" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
                                 <button type="button" id="llr-btn-sf-all" class="button button-small">Chọn tất cả</button>
                                 <button type="button" id="llr-btn-sf-none" class="button button-small">Chỉ tầng đang xem</button>
-                                <button type="button" id="llr-btn-sf-apply" class="button button-small button-primary" style="background:#c59b27!important; border-color:#c59b27!important;">✅ Áp dụng ảnh mặt bằng cho các tầng đã tích</button>
+                                <button type="button" id="llr-btn-sf-apply" class="button button-small button-primary" style="background:#c59b27!important; border-color:#c59b27!important;">✅ Áp dụng ảnh cho các tầng đã tích</button>
                             </div>
                             <div class="llr-floors-check-grid" id="adm-shared-floors-checks"></div>
                         </div>
@@ -1404,10 +1404,13 @@ function lalalay_render_floorplan_admin_page() {
                     </div>
                 </div>
 
-                <!-- Card 2: Chọn Căn Hộ, Ảnh Căn Hộ & Thông Tin Chi Tiết -->
+                <!-- Card 2: Chọn Căn Hộ, Ảnh Căn Hộ, Thông Tin & Nút Lưu Hoàn Thành -->
                 <div class="llr-adm-card">
-                    <div class="llr-adm-card-header">
-                        <h2>📝 Chọn & Sửa Từng Căn Hộ</h2>
+                    <div class="llr-adm-card-header" style="flex-wrap:wrap; gap:8px;">
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <h2>📝 Chọn & Sửa Từng Căn Hộ</h2>
+                            <span id="adm-unit-status-badge" class="llr-status-pill pending">⏳ Chưa hoàn thành</span>
+                        </div>
                         <button type="button" id="llr-adm-btn-add-unit" class="button button-secondary">➕ Thêm Căn Mới</button>
                     </div>
 
@@ -1415,6 +1418,17 @@ function lalalay_render_floorplan_admin_page() {
                         <label><strong>3. Chọn căn:</strong></label>
                         <select id="llr-adm-unit-select" class="llr-adm-select-unit"></select>
                         <button type="button" id="llr-adm-btn-del-unit" class="button button-link-delete" style="color:#dc2626;">Xóa căn</button>
+                    </div>
+
+                    <!-- Thanh chip chọn nhanh & theo dõi căn nào đã làm xong -->
+                    <div class="llr-unit-chips-box">
+                        <div class="llr-unit-chips-legend">
+                            <span>Chọn nhanh căn:</span>
+                            <span><i class="dot done"></i> Đã làm xong</span>
+                            <span><i class="dot drawn"></i> Đã vẽ vùng</span>
+                            <span><i class="dot todo"></i> Chưa làm</span>
+                        </div>
+                        <div class="llr-unit-chips-grid" id="llr-adm-unit-chips"></div>
                     </div>
 
                     <div class="llr-adm-unit-form" id="llr-adm-unit-form">
@@ -1435,22 +1449,14 @@ function lalalay_render_floorplan_admin_page() {
                                 <div style="flex:1;">
                                     <label style="font-size:11px; color:#64748b; font-weight:700;">Link ảnh căn hộ (tự điền khi tải ảnh):</label>
                                     <input type="text" id="adm-f-unit-image" placeholder="Chưa gắn ảnh riêng cho căn này..." style="width:100%; font-size:12px; margin-top:3px;" />
+                                    <div style="margin-top:6px;">
+                                        <label class="llr-inline-check-label" style="font-size:11.5px; color:#334155;">
+                                            <input type="checkbox" id="adm-f-limit-shared-floors" />
+                                            <span>Chỉ hiển thị căn này ở nhóm tầng chung đã tích ở trên (mặc định: cả tòa)</span>
+                                        </label>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-
-                        <!-- Tích chọn các tầng có căn hộ này -->
-                        <div class="llr-dir-fieldset" style="margin-bottom:14px;">
-                            <div class="llr-dir-header">
-                                <label>🏢 <strong>Căn này hiển thị ở các tầng (chọn nhiều tầng chung mặt bằng):</strong></label>
-                                <span id="adm-unit-floors-preview" class="llr-dir-preview">Tất cả tầng</span>
-                            </div>
-                            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
-                                <button type="button" id="llr-btn-uf-all" class="button button-small">Cả tòa (Tất cả tầng)</button>
-                                <button type="button" id="llr-btn-uf-shared" class="button button-small">Theo tầng chung mặt bằng ở trên</button>
-                                <button type="button" id="llr-btn-uf-current" class="button button-small">Chỉ tầng đang xem</button>
-                            </div>
-                            <div class="llr-floors-check-grid" id="adm-unit-floors-checks"></div>
                         </div>
 
                         <div class="llr-form-row col-2">
@@ -1578,6 +1584,19 @@ function lalalay_render_floorplan_admin_page() {
                                 </div>
                             </div>
                         </div>
+
+                        <!-- Thanh Hành Động Lưu Căn & Đánh Dấu Hoàn Thành ở cuối Form -->
+                        <div class="llr-unit-save-bar">
+                            <button type="button" id="llr-adm-btn-complete-save" class="button button-hero llr-btn-complete">
+                                ✅ ĐÁNH DẤU ĐÃ LÀM XONG & LƯU NGAY
+                            </button>
+                            <button type="button" id="llr-adm-btn-toggle-done" class="button button-secondary llr-btn-toggle-done" title="Bật/tắt trạng thái hoàn thành của căn này">
+                                ⏳ Bỏ đánh dấu xong
+                            </button>
+                            <button type="button" id="llr-adm-btn-save-bottom" class="button button-primary button-hero llr-btn-save" style="width:100%; margin-top:8px;">
+                                💾 LƯU TOÀN BỘ & XUẤT BẢN WEBSITE
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1585,23 +1604,47 @@ function lalalay_render_floorplan_admin_page() {
     </div>
 
     <style>
-    .llr-admin-wrap { max-width: 1520px; margin: 20px auto; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    .llr-adm-header { display: flex; justify-content: space-between; align-items: center; background: #080e18; color: #fff; padding: 20px 24px; border-radius: 12px; margin-bottom: 20px; border-bottom: 3px solid #c59b27; }
-    .llr-adm-title-box h1 { color: #fff; font-size: 22px; font-weight: 800; margin: 0 0 6px; }
-    .llr-adm-title-box p { color: #94a3b8; margin: 0; font-size: 13px; max-width: 820px; }
-    .llr-adm-actions { display: flex; gap: 12px; align-items: center; }
-    .llr-btn-save { background: linear-gradient(135deg, #c59b27, #dfa21a) !important; border-color: #c59b27 !important; color: #fff !important; font-weight: 800 !important; font-size: 14px !important; }
+    .llr-admin-wrap { max-width: 1520px; margin: 16px auto; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .llr-adm-header { position: sticky; top: 32px; z-index: 9990; display: flex; justify-content: space-between; align-items: center; background: #080e18; color: #fff; padding: 14px 22px; border-radius: 12px; margin-bottom: 18px; border-bottom: 3px solid #c59b27; box-shadow: 0 8px 24px rgba(0,0,0,0.22); }
+    @media (max-width: 782px) { .llr-adm-header { position: static; flex-direction: column; align-items: flex-start; gap: 12px; } }
+    .llr-adm-title-box h1 { color: #fff; font-size: 20px; font-weight: 800; margin: 0 0 4px; }
+    .llr-adm-title-box p { color: #94a3b8; margin: 0; font-size: 12.5px; max-width: 780px; }
+    .llr-adm-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .llr-btn-save { background: linear-gradient(135deg, #c59b27, #dfa21a) !important; border-color: #c59b27 !important; color: #fff !important; font-weight: 800 !important; font-size: 13.5px !important; text-align: center !important; }
     .llr-btn-save:hover { background: #b48a1d !important; }
     .llr-btn-view { color: #0f172a !important; font-weight: 700 !important; }
     .llr-adm-main-layout { display: grid; grid-template-columns: 1fr 520px; gap: 20px; align-items: start; }
     @media (max-width: 1250px) { .llr-adm-main-layout { grid-template-columns: 1fr; } }
     .llr-adm-card { background: #fff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 20px; box-shadow: 0 4px 16px rgba(0,0,0,0.04); }
-    .llr-adm-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; }
+    .llr-adm-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; }
     .llr-adm-card-header h2 { font-size: 17px; font-weight: 800; margin: 0; color: #080e18; }
-    .llr-adm-tool-selector select { font-weight: 700; padding: 4px 8px; border-radius: 6px; }
     .llr-adm-canvas-tools { display: flex; gap: 6px; }
     .llr-adm-canvas-tools button.active { background: #080e18 !important; color: #fff !important; border-color: #080e18 !important; }
-    
+
+    /* Status pill & Unit Progress Chips */
+    .llr-status-pill { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
+    .llr-status-pill.done { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .llr-status-pill.pending { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+
+    .llr-unit-chips-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; }
+    .llr-unit-chips-legend { display: flex; align-items: center; gap: 12px; font-size: 11px; color: #475569; font-weight: 700; margin-bottom: 8px; flex-wrap: wrap; }
+    .llr-unit-chips-legend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 3px; vertical-align: middle; }
+    .llr-unit-chips-legend .dot.done { background: #16a34a; }
+    .llr-unit-chips-legend .dot.drawn { background: #eab308; }
+    .llr-unit-chips-legend .dot.todo { background: #cbd5e1; }
+    .llr-unit-chips-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .llr-unit-chip { border: 1.5px solid #cbd5e1; background: #fff; color: #334155; border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; gap: 4px; }
+    .llr-unit-chip:hover { border-color: #c59b27; transform: translateY(-1px); }
+    .llr-unit-chip.is-drawn { background: #fefce8; border-color: #eab308; color: #854d0e; }
+    .llr-unit-chip.is-done { background: #dcfce7; border-color: #16a34a; color: #15803d; }
+    .llr-unit-chip.active { box-shadow: 0 0 0 2.5px #dc2626; border-color: #dc2626; }
+
+    /* Save & Complete bar inside Unit form */
+    .llr-unit-save-bar { margin-top: 16px; padding-top: 14px; border-top: 2px dashed #e2e8f0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .llr-btn-complete { flex: 1; background: linear-gradient(135deg, #16a34a, #15803d) !important; border-color: #15803d !important; color: #fff !important; font-weight: 800 !important; font-size: 13.5px !important; text-align: center !important; }
+    .llr-btn-complete:hover { background: #15803d !important; }
+    .llr-btn-toggle-done { font-weight: 700 !important; color: #475569 !important; height: 46px !important; }
+
     /* Upload boxes */
     .llr-upload-box { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 12px; }
     .llr-upload-box.unit-img-box { background: #fffdf5; border-color: #e6d5a3; }
@@ -1660,7 +1703,7 @@ function lalalay_render_floorplan_admin_page() {
     .llr-adm-badge-item.active { stroke: #dc2626; fill: rgba(220, 38, 38, 0.25); }
     .llr-adm-handle { fill: #dc2626; stroke: #fff; stroke-width: 2; cursor: move; }
     .llr-adm-coords-info { display: flex; justify-content: space-between; font-size: 12px; color: #64748b; margin-top: 10px; font-weight: 600; min-height: 20px; }
-    .llr-adm-unit-picker-row { display: flex; align-items: center; gap: 10px; background: #f8fafc; padding: 10px 12px; border-radius: 8px; margin-bottom: 14px; border: 1px solid #e2e8f0; }
+    .llr-adm-unit-picker-row { display: flex; align-items: center; gap: 10px; background: #f8fafc; padding: 10px 12px; border-radius: 8px; margin-bottom: 10px; border: 1px solid #e2e8f0; }
     .llr-adm-select-unit { flex: 1; font-size: 13.5px; font-weight: 700; }
     .llr-form-row { display: flex; gap: 12px; margin-bottom: 12px; }
     .llr-form-row.col-2 .llr-field { flex: 1; }
@@ -1670,7 +1713,7 @@ function lalalay_render_floorplan_admin_page() {
     .llr-field input:focus, .llr-field select:focus, .llr-field textarea:focus { border-color: #c59b27; box-shadow: 0 0 0 2px rgba(197,155,39,0.2); }
     .llr-price-fieldset { background: #fffcf5; border: 1px solid #fed7aa; border-radius: 8px; padding: 12px; margin-top: 12px; }
     .llr-price-fieldset h4 { margin: 0; font-size: 13px; font-weight: 800; color: #9a3412; }
-    .llr-adm-toast { position: fixed; top: 40px; right: 40px; background: #16a34a; color: #fff; padding: 14px 24px; border-radius: 8px; font-weight: 700; font-size: 14px; z-index: 999999; box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+    .llr-adm-toast { position: fixed; top: 96px; right: 32px; background: #16a34a; color: #fff; padding: 14px 24px; border-radius: 8px; font-weight: 700; font-size: 14px; z-index: 999999; box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
     </style>
 
     <script>
@@ -1700,9 +1743,13 @@ function lalalay_render_floorplan_admin_page() {
         // DOM Elements
         var buildingSelect = document.getElementById('adm-f-building');
         var floorSelectRight = document.getElementById('adm-f-floor');
-        var tierSelectLeft = document.getElementById('llr-adm-tier-select');
         var canvasBadge = document.getElementById('llr-adm-canvas-badge');
+        var canvasFloorLabel = document.getElementById('llr-adm-canvas-floor-label');
         var unitSelect = document.getElementById('llr-adm-unit-select');
+        var unitChipsGrid = document.getElementById('llr-adm-unit-chips');
+        var topProgressBadge = document.getElementById('llr-adm-top-progress');
+        var unitStatusBadge = document.getElementById('adm-unit-status-badge');
+
         var floorImg = document.getElementById('llr-adm-floor-img');
         var floorThumb = document.getElementById('adm-f-floor-thumb');
         var fFloorImage = document.getElementById('adm-f-floor-image');
@@ -1712,14 +1759,13 @@ function lalalay_render_floorplan_admin_page() {
 
         var sharedFloorsChecksWrap = document.getElementById('adm-shared-floors-checks');
         var sharedFloorBadge = document.getElementById('adm-shared-floor-badge');
-        var unitFloorsChecksWrap = document.getElementById('adm-unit-floors-checks');
-        var unitFloorsPreview = document.getElementById('adm-unit-floors-preview');
 
         var fUnitImage = document.getElementById('adm-f-unit-image');
         var unitThumb = document.getElementById('adm-f-unit-thumb');
         var unitThumbEmpty = document.getElementById('adm-f-unit-thumb-empty');
         var btnClearUnitImg = document.getElementById('llr-adm-btn-clear-unit-img');
         var lblUnitImgCode = document.getElementById('adm-lbl-unit-img-code');
+        var fLimitSharedFloors = document.getElementById('adm-f-limit-shared-floors');
 
         var polysLayer = document.getElementById('llr-adm-polys-layer');
         var badgesLayer = document.getElementById('llr-adm-badges-layer');
@@ -1735,6 +1781,9 @@ function lalalay_render_floorplan_admin_page() {
 
         var svgRoot = document.getElementById('llr-adm-svg');
         var saveBtn = document.getElementById('llr-admin-save-btn');
+        var saveBtnBottom = document.getElementById('llr-adm-btn-save-bottom');
+        var btnCompleteSave = document.getElementById('llr-adm-btn-complete-save');
+        var btnToggleDone = document.getElementById('llr-adm-btn-toggle-done');
         var toast = document.getElementById('llr-adm-toast');
         var coordsInfo = document.getElementById('llr-adm-mouse-coords');
         var activeUnitCoordsInfo = document.getElementById('llr-adm-active-unit-coords');
@@ -1815,9 +1864,6 @@ function lalalay_render_floorplan_admin_page() {
             floorSelectRight.addEventListener('change', function() {
                 switchFloor(floorSelectRight.value);
             });
-            tierSelectLeft.addEventListener('change', function() {
-                switchFloor(tierSelectLeft.value);
-            });
             unitSelect.addEventListener('change', function() {
                 selectUnit(unitSelect.value);
             });
@@ -1833,7 +1879,25 @@ function lalalay_render_floorplan_admin_page() {
             document.getElementById('llr-tool-clear-poly').addEventListener('click', clearCurrentPolygon);
             document.getElementById('llr-tool-clear-all').addEventListener('click', clearAllPolygons);
 
-            saveBtn.addEventListener('click', saveConfigToServer);
+            saveBtn.addEventListener('click', function() { saveConfigToServer(); });
+            saveBtnBottom.addEventListener('click', function() { saveConfigToServer(); });
+
+            btnCompleteSave.addEventListener('click', function() {
+                if (!selectedUnitId || !fullConfig.units[selectedUnitId]) return;
+                updateUnitFromForm();
+                fullConfig.units[selectedUnitId].completed = true;
+                populateUnitSelect();
+                updateUnitStatusUI(fullConfig.units[selectedUnitId]);
+                saveConfigToServer('Đã đánh dấu căn ' + (fCode.value || selectedUnitId) + ' ĐÃ LÀM XONG và lưu lên website!');
+            });
+
+            btnToggleDone.addEventListener('click', function() {
+                if (!selectedUnitId || !fullConfig.units[selectedUnitId]) return;
+                var u = fullConfig.units[selectedUnitId];
+                u.completed = !u.completed;
+                populateUnitSelect();
+                updateUnitStatusUI(u);
+            });
 
             svgRoot.addEventListener('mousemove', onSvgMouseMove);
             svgRoot.addEventListener('click', onSvgClick);
@@ -1866,7 +1930,6 @@ function lalalay_render_floorplan_admin_page() {
             var b = getActiveBuildingObj();
             var floors = b.floors || {};
             floorSelectRight.innerHTML = '';
-            tierSelectLeft.innerHTML = '';
             var fKeys = Object.keys(floors);
             fKeys.forEach(function(fk) {
                 var fObj = floors[fk];
@@ -1874,20 +1937,12 @@ function lalalay_render_floorplan_admin_page() {
                 opt1.value = fk;
                 opt1.textContent = fObj.name || fk;
                 floorSelectRight.appendChild(opt1);
-
-                var opt2 = document.createElement('option');
-                opt2.value = fk;
-                opt2.textContent = fObj.name || fk;
-                tierSelectLeft.appendChild(opt2);
             });
             if (!floors[currentTier] && fKeys.length > 0) {
                 currentTier = fKeys[0];
             }
             floorSelectRight.value = currentTier;
-            tierSelectLeft.value = currentTier;
-
             renderSharedFloorCheckboxes();
-            renderUnitFloorCheckboxes();
         }
 
         function renderSharedFloorCheckboxes() {
@@ -1912,6 +1967,9 @@ function lalalay_render_floorplan_admin_page() {
                 cb.addEventListener('change', function() {
                     lbl.classList.toggle('checked', cb.checked);
                     updateSharedFloorBadgeCount();
+                    if (cb.checked && currentImg) {
+                        fl.image = currentImg;
+                    }
                 });
                 var span = document.createElement('span');
                 span.textContent = fl.name || fk;
@@ -1925,73 +1983,6 @@ function lalalay_render_floorplan_admin_page() {
         function updateSharedFloorBadgeCount() {
             var checked = sharedFloorsChecksWrap.querySelectorAll('input[type="checkbox"]:checked').length;
             sharedFloorBadge.textContent = checked + ' tầng được tích';
-        }
-
-        function renderUnitFloorCheckboxes() {
-            var b = getActiveBuildingObj();
-            var floors = b.floors || {};
-            unitFloorsChecksWrap.innerHTML = '';
-            Object.keys(floors).forEach(function(fk) {
-                var fl = floors[fk];
-                var lbl = document.createElement('label');
-                lbl.className = 'llr-floor-chip';
-                var cb = document.createElement('input');
-                cb.type = 'checkbox';
-                cb.value = fk;
-                cb.addEventListener('change', function() {
-                    lbl.classList.toggle('checked', cb.checked);
-                    syncUnitFloorsFromCheckboxes();
-                });
-                var span = document.createElement('span');
-                span.textContent = fl.name || fk;
-                lbl.appendChild(cb);
-                lbl.appendChild(span);
-                unitFloorsChecksWrap.appendChild(lbl);
-            });
-        }
-
-        function syncUnitFloorsCheckboxesToUI(u) {
-            var b = getActiveBuildingObj();
-            var allKeys = Object.keys(b.floors || {});
-            var uFloors = null;
-            if (u && Array.isArray(u.floors)) {
-                uFloors = u.floors;
-            } else if (u && u.floorScope && u.floorScope !== 'all') {
-                uFloors = [u.floorScope];
-            } else {
-                uFloors = allKeys;
-            }
-
-            var chips = unitFloorsChecksWrap.querySelectorAll('input[type="checkbox"]');
-            chips.forEach(function(cb) {
-                var chk = uFloors.indexOf(cb.value) !== -1;
-                cb.checked = chk;
-                if (cb.parentElement) cb.parentElement.classList.toggle('checked', chk);
-            });
-            updateUnitFloorsPreviewText(uFloors, allKeys);
-        }
-
-        function syncUnitFloorsFromCheckboxes() {
-            var u = fullConfig.units[selectedUnitId];
-            if (!u) return;
-            var b = getActiveBuildingObj();
-            var allKeys = Object.keys(b.floors || {});
-            var selected = [];
-            unitFloorsChecksWrap.querySelectorAll('input[type="checkbox"]').forEach(function(cb) {
-                if (cb.checked) selected.push(cb.value);
-            });
-            u.floors = (selected.length === allKeys.length) ? 'all' : selected;
-            updateUnitFloorsPreviewText(selected, allKeys);
-        }
-
-        function updateUnitFloorsPreviewText(selected, allKeys) {
-            if (selected.length >= allKeys.length && allKeys.length > 0) {
-                unitFloorsPreview.textContent = 'Cả tòa (' + allKeys.length + ' tầng)';
-            } else if (selected.length === 0) {
-                unitFloorsPreview.textContent = 'Chưa chọn tầng';
-            } else {
-                unitFloorsPreview.textContent = selected.length + ' tầng đã chọn';
-            }
         }
 
         function bindMultiFloorButtons() {
@@ -2012,32 +2003,6 @@ function lalalay_render_floorplan_admin_page() {
             document.getElementById('llr-btn-sf-apply').addEventListener('click', function() {
                 applyFloorImageToCheckedFloors(fFloorImage.value.trim());
                 alert('Đã áp dụng ảnh mặt bằng cho các tầng bạn đã tích chọn!');
-            });
-
-            document.getElementById('llr-btn-uf-all').addEventListener('click', function() {
-                unitFloorsChecksWrap.querySelectorAll('input[type="checkbox"]').forEach(function(cb) {
-                    cb.checked = true;
-                    cb.parentElement.classList.add('checked');
-                });
-                syncUnitFloorsFromCheckboxes();
-            });
-            document.getElementById('llr-btn-uf-shared').addEventListener('click', function() {
-                var sharedKeys = [];
-                sharedFloorsChecksWrap.querySelectorAll('input[type="checkbox"]:checked').forEach(function(cb) {
-                    sharedKeys.push(cb.value);
-                });
-                unitFloorsChecksWrap.querySelectorAll('input[type="checkbox"]').forEach(function(cb) {
-                    cb.checked = (sharedKeys.indexOf(cb.value) !== -1);
-                    cb.parentElement.classList.toggle('checked', cb.checked);
-                });
-                syncUnitFloorsFromCheckboxes();
-            });
-            document.getElementById('llr-btn-uf-current').addEventListener('click', function() {
-                unitFloorsChecksWrap.querySelectorAll('input[type="checkbox"]').forEach(function(cb) {
-                    cb.checked = (cb.value === currentTier);
-                    cb.parentElement.classList.toggle('checked', cb.checked);
-                });
-                syncUnitFloorsFromCheckboxes();
             });
 
             document.getElementById('llr-adm-btn-copy-price-floors').addEventListener('click', function() {
@@ -2061,12 +2026,14 @@ function lalalay_render_floorplan_admin_page() {
         function syncFloorImageUI() {
             var fObj = getActiveFloorObj();
             var imgUrl = (fObj && fObj.image) ? fObj.image : ((fullConfig.images && fullConfig.images[currentTier]) ? fullConfig.images[currentTier] : '');
+            var floorName = fObj ? fObj.name : currentTier;
 
             floorImg.src = imgUrl;
             floorThumb.src = imgUrl;
             fFloorImage.value = imgUrl;
-            lblFloorImgTitle.textContent = fObj ? fObj.name : currentTier;
-            priceFloorTitle.textContent = fObj ? fObj.name : currentTier;
+            lblFloorImgTitle.textContent = floorName;
+            priceFloorTitle.textContent = floorName;
+            if (canvasFloorLabel) canvasFloorLabel.textContent = '📍 Đang xem: ' + floorName;
             renderSharedFloorCheckboxes();
         }
 
@@ -2082,7 +2049,6 @@ function lalalay_render_floorplan_admin_page() {
         function switchFloor(fId) {
             currentTier = fId;
             floorSelectRight.value = fId;
-            tierSelectLeft.value = fId;
             syncFloorImageUI();
             populateUnitSelect();
             renderSVG();
@@ -2150,17 +2116,27 @@ function lalalay_render_floorplan_admin_page() {
 
         function populateUnitSelect() {
             unitSelect.innerHTML = '';
+            if (unitChipsGrid) unitChipsGrid.innerHTML = '';
+
             var validIds = [];
+            var doneCount = 0;
+
             Object.keys(fullConfig.units).forEach(function(uid) {
                 var u = fullConfig.units[uid];
                 if (!isUnitInCurrentContext(u)) return;
                 validIds.push(uid);
+
+                var hasPoly = !!getPolygon(uid);
+                var isDone = !!u.completed;
+                if (isDone) doneCount++;
+
+                var statusLabel = isDone ? ' [✅ Đã xong]' : (hasPoly ? ' [✏️ Đã vẽ]' : ' [⏳ Chưa vẽ]');
                 var opt = document.createElement('option');
                 opt.value = uid;
-                var hasPoly = !!getPolygon(uid);
-                opt.textContent = (u.code || ('Căn ' + uid)) + ' (' + (u.type || '') + ' - ' + (u.areaThuy || '') + 'm²)' + (hasPoly ? ' [Đã vẽ]' : ' [Chưa vẽ]');
+                opt.textContent = (u.code || ('Căn ' + uid)) + ' (' + (u.type || '') + ' - ' + (u.areaThuy || '') + 'm²)' + statusLabel;
                 unitSelect.appendChild(opt);
             });
+
             if (validIds.length > 0) {
                 if (validIds.indexOf(selectedUnitId) === -1) {
                     selectedUnitId = validIds[0];
@@ -2173,11 +2149,50 @@ function lalalay_render_floorplan_admin_page() {
                 emptyOpt.textContent = '-- Chưa có căn nào ở tầng này (Bấm + Thêm Căn Mới) --';
                 unitSelect.appendChild(emptyOpt);
             }
+
+            // Render quick unit status chips
+            if (unitChipsGrid) {
+                validIds.forEach(function(uid) {
+                    var u = fullConfig.units[uid];
+                    var hasPoly = !!getPolygon(uid);
+                    var isDone = !!u.completed;
+                    var chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = 'llr-unit-chip' + (isDone ? ' is-done' : (hasPoly ? ' is-drawn' : '')) + (uid === selectedUnitId ? ' active' : '');
+                    chip.innerHTML = (isDone ? '✅ ' : (hasPoly ? '✏️ ' : '')) + uid;
+                    chip.title = (u.code || uid) + (isDone ? ' — Đã làm xong' : (hasPoly ? ' — Đã vẽ vùng, chưa đánh dấu xong' : ' — Chưa vẽ vùng'));
+                    chip.addEventListener('click', function() {
+                        selectUnit(uid);
+                    });
+                    unitChipsGrid.appendChild(chip);
+                });
+            }
+
+            if (topProgressBadge) {
+                topProgressBadge.textContent = 'Tiến độ: ' + doneCount + '/' + validIds.length + ' căn xong';
+            }
+        }
+
+        function updateUnitStatusUI(u) {
+            if (!unitStatusBadge) return;
+            if (u && u.completed) {
+                unitStatusBadge.className = 'llr-status-pill done';
+                unitStatusBadge.textContent = '✅ Đã làm xong';
+                btnCompleteSave.textContent = '✅ CẬP NHẬT & LƯU CĂN NÀY';
+                btnToggleDone.textContent = '⏳ Bỏ đánh dấu xong';
+                btnToggleDone.style.display = 'inline-block';
+            } else {
+                unitStatusBadge.className = 'llr-status-pill pending';
+                unitStatusBadge.textContent = '⏳ Chưa hoàn thành';
+                btnCompleteSave.textContent = '✅ ĐÁNH DẤU ĐÃ LÀM XONG & LƯU NGAY';
+                btnToggleDone.style.display = 'none';
+            }
         }
 
         function selectUnit(uid) {
             selectedUnitId = uid;
             unitSelect.value = uid;
+            populateUnitSelect();
             loadUnitToForm(uid);
             renderSVG();
 
@@ -2213,6 +2228,7 @@ function lalalay_render_floorplan_admin_page() {
             var u = fullConfig.units[uid];
             if (!u) return;
 
+            updateUnitStatusUI(u);
             lblUnitImgCode.textContent = u.code || uid;
             fCode.value = u.code || (currentBuilding + '-' + uid);
             fType.value = u.type || '2PN';
@@ -2220,8 +2236,8 @@ function lalalay_render_floorplan_admin_page() {
             fIsCorner.checked = !!u.isCorner;
             fAreaThuy.value = u.areaThuy || '';
             fAreaTim.value = u.areaTim || '';
+            fLimitSharedFloors.checked = Array.isArray(u.floors);
 
-            syncUnitFloorsCheckboxesToUI(u);
             syncDirectionCheckboxes(fBalconyChecks, fBalconyPreview, u.balconyDir || '');
             syncDirectionCheckboxes(fDoorChecks, fDoorPreview, u.doorDir || '');
             fView.value = u.view || '';
@@ -2241,7 +2257,6 @@ function lalalay_render_floorplan_admin_page() {
             fFillOp.value = fo;
             fFillOpVal.textContent = fo + '%';
 
-            // Load price for current floor or tier fallback
             var fObj = getActiveFloorObj();
             var p = {};
             if (u.prices && u.prices[currentTier]) {
@@ -2369,7 +2384,7 @@ function lalalay_render_floorplan_admin_page() {
         function bindFormEvents() {
             var inputs = [
                 fCode, fType, fTypeLabel, fIsCorner, fAreaThuy, fAreaTim,
-                fView, fPSom, fPTd, fPVay
+                fLimitSharedFloors, fView, fPSom, fPTd, fPVay
             ];
             inputs.forEach(function(inp) {
                 if (!inp) return;
@@ -2429,6 +2444,16 @@ function lalalay_render_floorplan_admin_page() {
             u.view = fView.value;
             u.image = fUnitImage.value.trim();
             u.building = u.building || currentBuilding;
+
+            if (fLimitSharedFloors.checked) {
+                var shared = [];
+                sharedFloorsChecksWrap.querySelectorAll('input[type="checkbox"]:checked').forEach(function(cb) {
+                    shared.push(cb.value);
+                });
+                u.floors = shared.length > 0 ? shared : [currentTier];
+            } else {
+                u.floors = 'all';
+            }
 
             lblUnitImgCode.textContent = u.code || selectedUnitId;
 
@@ -2808,6 +2833,7 @@ function lalalay_render_floorplan_admin_page() {
                 alert('Vui lòng bấm ít nhất 3 điểm trên mặt bằng để tạo thành một vùng căn hộ khép kín!');
                 return;
             }
+            var ptCount = newDrawPoints.length;
             var curPoly = getPolygon(selectedUnitId);
             if (!curPoly) {
                 curPoly = { id: selectedUnitId, points: '' };
@@ -2823,7 +2849,7 @@ function lalalay_render_floorplan_admin_page() {
             populateUnitSelect();
             loadUnitToForm(selectedUnitId);
             renderSVG();
-            activeUnitCoordsInfo.textContent = 'Đã lưu vùng căn ' + selectedUnitId + ' (' + newDrawPoints.length + ' đỉnh)';
+            activeUnitCoordsInfo.textContent = 'Đã vẽ vùng căn ' + selectedUnitId + ' (' + ptCount + ' đỉnh) — Bấm Lưu để xuất bản';
         }
 
         function clearCurrentPolygon() {
@@ -2857,17 +2883,12 @@ function lalalay_render_floorplan_admin_page() {
                 return;
             }
 
-            var checkedFloors = [];
-            sharedFloorsChecksWrap.querySelectorAll('input[type="checkbox"]:checked').forEach(function(cb) {
-                checkedFloors.push(cb.value);
-            });
-            var allKeys = Object.keys((getActiveBuildingObj().floors) || {});
-
             fullConfig.units[newId] = {
                 id: newId,
                 code: (newCode.indexOf('-') !== -1) ? newCode : (currentBuilding + '-' + newCode),
                 building: currentBuilding,
-                floors: (checkedFloors.length > 0 && checkedFloors.length < allKeys.length) ? checkedFloors : 'all',
+                floors: 'all',
+                completed: false,
                 type: '2PN',
                 typeLabel: '2 Phòng Ngủ',
                 areaThuy: 65,
@@ -2904,8 +2925,10 @@ function lalalay_render_floorplan_admin_page() {
             }
         }
 
-        function saveConfigToServer() {
+        function saveConfigToServer(customToastMsg) {
             saveBtn.disabled = true;
+            if (saveBtnBottom) saveBtnBottom.disabled = true;
+            if (btnCompleteSave) btnCompleteSave.disabled = true;
             saveBtn.innerHTML = '<span class="dashicons dashicons-update" style="animation: rotation 1s infinite linear;"></span> Đang lưu...';
 
             fetch('/wp-json/lalalay/v1/floorplan-save', {
@@ -2919,14 +2942,18 @@ function lalalay_render_floorplan_admin_page() {
             .then(function(res) { return res.json(); })
             .then(function(data) {
                 saveBtn.disabled = false;
+                if (saveBtnBottom) saveBtnBottom.disabled = false;
+                if (btnCompleteSave) btnCompleteSave.disabled = false;
                 saveBtn.innerHTML = '<span class="dashicons dashicons-saved"></span> LƯU & XUẤT BẢN WEBSITE';
 
-                toast.textContent = data.message || 'Đã lưu và cập nhật trang hiển thị thành công!';
+                toast.textContent = customToastMsg || data.message || 'Đã lưu cấu hình và cập nhật trang hiển thị thành công!';
                 toast.style.display = 'block';
                 setTimeout(function() { toast.style.display = 'none'; }, 4000);
             })
             .catch(function(err) {
                 saveBtn.disabled = false;
+                if (saveBtnBottom) saveBtnBottom.disabled = false;
+                if (btnCompleteSave) btnCompleteSave.disabled = false;
                 saveBtn.innerHTML = '<span class="dashicons dashicons-saved"></span> LƯU & XUẤT BẢN WEBSITE';
                 alert('Lỗi khi lưu cấu hình: ' + err);
             });
