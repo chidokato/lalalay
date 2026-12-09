@@ -504,6 +504,47 @@ add_action( 'wp_footer', function() {
 }, 99 );
 
 /**
+ * Ánh xạ fallback ảnh đại diện (featured_media) về thư mục tài nguyên tĩnh trong child-theme
+ * để đảm bảo không bao giờ lỗi 404 ảnh thumbnail sau mỗi lần deploy git.
+ */
+function lalalay_get_static_attachment_map() {
+	$base_uri = get_stylesheet_directory_uri() . '/assets/';
+	return array(
+		163 => array( 'url' => $base_uri . 'floorplan/mat_bang_t3_t7.webp', 'w' => 1024, 'h' => 728 ),
+		165 => array( 'url' => $base_uri . 'floorplan/mat_bang_t3_t7.webp', 'w' => 1024, 'h' => 728 ),
+		167 => array( 'url' => $base_uri . 'media/toan-canh-thi-cong-nut-giao-vanh-dai-3-5-dai-lo-thang-long.webp', 'w' => 720, 'h' => 1280 ),
+		168 => array( 'url' => $base_uri . 'media/nhanh-cau-tuabin-vanh-dai-3-5-ket-noi-bac-an-khanh.webp', 'w' => 720, 'h' => 1280 ),
+		169 => array( 'url' => $base_uri . 'media/cau-vuot-tuabin-vanh-dai-3-5-dai-lo-thang-long.webp', 'w' => 720, 'h' => 1280 ),
+		170 => array( 'url' => $base_uri . 'media/ham-chui-nut-giao-vanh-dai-3-5-thi-cong.webp', 'w' => 720, 'h' => 1280 ),
+		171 => array( 'url' => $base_uri . 'media/lalalay-residences-chang-2-leak-the-space.webp', 'w' => 812, 'h' => 1024 ),
+	);
+}
+
+add_filter( 'wp_get_attachment_url', function( $url, $post_id ) {
+	$map = lalalay_get_static_attachment_map();
+	if ( isset( $map[ $post_id ] ) ) {
+		return $map[ $post_id ]['url'];
+	}
+	return $url;
+}, 10, 2 );
+
+add_filter( 'wp_get_attachment_image_src', function( $image, $attachment_id, $size, $icon ) {
+	$map = lalalay_get_static_attachment_map();
+	if ( isset( $map[ $attachment_id ] ) ) {
+		return array( $map[ $attachment_id ]['url'], $map[ $attachment_id ]['w'], $map[ $attachment_id ]['h'], false );
+	}
+	return $image;
+}, 10, 4 );
+
+add_filter( 'wp_calculate_image_srcset', function( $sources, $size_array, $image_src, $image_meta, $attachment_id ) {
+	$map = lalalay_get_static_attachment_map();
+	if ( isset( $map[ $attachment_id ] ) ) {
+		return false;
+	}
+	return $sources;
+}, 10, 5 );
+
+/**
  * Tích hợp module Mặt bằng tương tác & Phiếu tính giá Tòa LALA 1.
  */
 require_once __DIR__ . '/interactive-floorplan.php';
