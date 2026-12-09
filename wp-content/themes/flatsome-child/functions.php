@@ -184,6 +184,60 @@ add_action( 'init', function() {
 			'desc'  => 'Phân tích bài toán đầu tư căn hộ cho thuê Lalalay Residences Bắc An Khánh: Nguồn cầu chuyên gia, tỷ suất sinh lời kỳ vọng 8 - 10%/năm và tiềm năng tăng giá vốn.',
 			'score' => 92,
 		),
+		'tien-do-nut-giao-vanh-dai-3-5-dai-lo-thang-long-12-2026' => array(
+			'kw'    => 'tiến độ nút giao Vành đai 3.5 Đại lộ Thăng Long',
+			'title' => 'Tiến độ nút giao Vành đai 3.5 Đại lộ Thăng Long 12/2026: Video thực tế',
+			'desc'  => 'Cập nhật tiến độ nút giao Vành đai 3.5 Đại lộ Thăng Long mới nhất tháng 12/2026 qua video flycam và hình ảnh thi công hầm chui, cầu vượt tuabin thực tế.',
+			'score' => 92,
+		),
+		'lalalay-residences-khoi-dong-chang-2-leak-the-space' => array(
+			'kw'    => 'Lalalay Residences Leak The Space',
+			'title' => 'Lalalay Residences Leak The Space Chặng 2: Giải thưởng 650 triệu đồng',
+			'desc'  => 'Thông tin chính thức chiến dịch Lalalay Residences Leak The Space Chặng 2 từ 07/12 đến 20/12 với tổng giải thưởng lên tới 650 triệu đồng dành cho cá nhân & đại lý.',
+			'score' => 91,
+		),
+		'kinh-nghiem-chon-can-ho-gan-vanh-dai-3-5-bac-an-khanh' => array(
+			'kw'    => 'kinh nghiệm chọn căn hộ gần Vành đai 3.5',
+			'title' => 'Kinh nghiệm chọn căn hộ gần Vành đai 3.5 Bắc An Khánh chuẩn xác 2026',
+			'desc'  => 'Chia sẻ kinh nghiệm chọn căn hộ gần Vành đai 3.5: So sánh căn mặt trục giao thông tầm view thoáng và căn lùi sâu nội khu yên tĩnh tại Lalalay Residences.',
+			'score' => 90,
+		),
+		'duong-vanh-dai-3-5-bac-an-khanh-hoai-duc-bao-gio-thong-xe' => array(
+			'kw'    => 'đường Vành đai 3.5 Bắc An Khánh Hoài Đức',
+			'title' => 'Đường Vành đai 3.5 Bắc An Khánh Hoài Đức bao giờ thông xe? Cập nhật 2026',
+			'desc'  => 'Giải đáp đường Vành đai 3.5 Bắc An Khánh Hoài Đức bao giờ thông xe: Cập nhật công trường nút giao 12/2026 và tác động trực tiếp đến mặt bằng giá căn hộ.',
+			'score' => 91,
+		),
+		'ket-noi-giao-thong-tu-lalalay-residences-qua-vanh-dai-3-5' => array(
+			'kw'    => 'kết nối giao thông từ Lalalay Residences',
+			'title' => 'Kết nối giao thông từ Lalalay Residences qua Vành đai 3.5 mới nhất 2026',
+			'desc'  => 'Khám phá lộ trình kết nối giao thông từ Lalalay Residences qua Đại lộ Thăng Long, Vành đai 3.5 và ga Metro số 5 vào Mỹ Đình, Cầu Giấy chỉ 10-15 phút.',
+			'score' => 90,
+		),
+		'mua-chung-cu-don-song-vanh-dai-3-5-nam-2027' => array(
+			'kw'    => 'mua chung cư đón sóng Vành đai 3.5',
+			'title' => 'Mua chung cư đón sóng Vành đai 3.5 năm 2027: Chọn thời điểm vào tiền chuẩn',
+			'desc'  => 'Phân tích chiến lược mua chung cư đón sóng Vành đai 3.5 hoàn thiện năm 2027: So sánh thời điểm vào tiền giai đoạn thi công và chính sách giãn dòng tiền 2026.',
+			'score' => 90,
+		),
+		'chung-cu-gan-nut-giao-vanh-dai-3-5-dai-lo-thang-long' => array(
+			'kw'    => 'chung cư gần nút giao Vành đai 3.5 Đại lộ Thăng Long',
+			'title' => 'Top chung cư gần nút giao Vành đai 3.5 Đại lộ Thăng Long đáng chú ý 2026',
+			'desc'  => 'Tổng hợp các dự án chung cư gần nút giao Vành đai 3.5 Đại lộ Thăng Long hưởng lợi hạ tầng 2026-2027: So sánh vị trí, mật độ và cơ hội sở hữu đợt 1.',
+			'score' => 91,
+		),
+		'quy-can-lalakey-tang-03-07-toa-lala-1-lalalay-residences' => array(
+			'kw'    => 'quỹ căn Lalakey tòa LALA 1',
+			'title' => 'Quỹ căn Lalakey tòa LALA 1 Lalalay Residences: Bảng giá tầng 03-07 2026',
+			'desc'  => 'Chi tiết quỹ căn Lalakey tòa LALA 1 tầng 03-07 dự án Lalalay Residences: Chính sách thanh toán tiến độ siêu giãn, khoảng giá từng căn 1PN-3PN mới nhất.',
+			'score' => 91,
+		),
+		'review-can-ho-studio-lalalay-residences-toa-lala-1' => array(
+			'kw'    => 'căn hộ Studio Lalalay Residences',
+			'title' => 'Căn hộ Studio Lalalay Residences 36,37m²: Giá bán & Review chi tiết 2026',
+			'desc'  => 'Đánh giá chi tiết căn hộ Studio Lalalay Residences 36,37m² (mã căn 07 tòa LALA 1): Suất đầu tư từ 2,15 tỷ đồng, thiết kế tối ưu và tiềm năng cho thuê khu Tây.',
+			'score' => 91,
+		),
 	);
 
 	foreach ( $seo_map as $slug => $data ) {
