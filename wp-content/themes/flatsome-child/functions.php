@@ -8,6 +8,13 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * Xác minh quyền sở hữu Google Search Console.
+ */
+add_action( 'wp_head', function() {
+	echo '<meta name="google-site-verification" content="v3ogtMEFsmyaenJ2c-9xzrdTALP5Dgsmp3EQxK4-h1Y" />' . "\n";
+}, 1 );
+
+/**
  * Chuẩn hóa logo và link header cho cả local và hosting (khắc phục triệt để lỗi logo).
  */
 add_filter( 'theme_mod_site_logo', function() {
