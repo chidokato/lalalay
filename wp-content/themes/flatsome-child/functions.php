@@ -556,3 +556,8 @@ add_filter( 'wp_calculate_image_srcset', function( $sources, $size_array, $image
  */
 require_once __DIR__ . '/interactive-floorplan.php';
 
+/**
+ * Ladi Page Google Ads độc lập (No-Index): Dự án Hinode Solera - 28A Phạm Hùng.
+ */
+require_once __DIR__ . '/hinode-solera-landing.php';
+
